@@ -1,1 +1,1072 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Leituras - NewEnergy</title>
 
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-blue: #007aff;
+            --accent-red: #f43f5e;
+            --accent-green: #10b981;
+            --border-color: #e2e8f0;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header-card, .chart-container, .list-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .header-card {
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .sensor-info h2 {
+            margin: 0 0 5px;
+            font-size: 1.25rem;
+        }
+
+        .sensor-info p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: wait; }
+
+        .btn-secundary {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 90px;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .tab.active {
+            background: var(--card-bg);
+            color: var(--accent-blue);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .chart-container {
+            padding: 20px;
+            margin-bottom: 20px;
+            height: 300px;
+            position: relative;
+        }
+
+        .list-container { padding: 10px 20px; }
+
+        .data-divider {
+            padding: 10px 0 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .item:last-child { border-bottom: none; }
+
+        .item.alerta {
+            background: #fff1f2;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 4px 0;
+        }
+
+        .valor-critico {
+            color: var(--accent-red);
+            font-weight: bold;
+        }
+
+        .normal {
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .erro {
+            padding: 20px;
+            background: #fff1f2;
+            color: var(--accent-red);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        /* =====================================================
+           RODAPÉ NEWENERGY
+           ===================================================== */
+
+        .footer-newenergy {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 40px;
+            margin-left: -20px;
+            margin-right: -20px;
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        .footer-newenergy .footer-nome {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .footer-newenergy .footer-descricao {
+            margin: 5px 0 0;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .footer-newenergy .footer-desenvolvedor {
+            margin: 18px 0 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .footer-newenergy .footer-contatos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 12px;
+        }
+
+        .footer-newenergy .footer-contatos a {
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-newenergy .footer-instagram {
+            color: #2563eb;
+        }
+
+        .footer-newenergy .footer-instagram:hover {
+            color: #1e40af;
+        }
+
+        .footer-newenergy .footer-whatsapp {
+            color: #059669;
+        }
+
+        .footer-newenergy .footer-whatsapp:hover {
+            color: #047857;
+        }
+
+        .footer-newenergy .footer-direitos {
+            margin: 18px 0 0;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .header-card { padding: 15px; }
+            .actions button { width: 100%; }
+            .item { align-items: flex-start; }
+
+            .footer-newenergy {
+                margin-left: -10px;
+                margin-right: -10px;
+                padding: 25px 12px;
+            }
+
+            .footer-newenergy .footer-contatos {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div id="erroFirebase"></div>
+
+    <div class="header-card">
+        <div class="sensor-info">
+            <h2 id="sensorNome">Carregando sensor...</h2>
+            <p>
+                Local: <span id="sensorLocal">--</span> |
+                Limites: Temp (<span id="lblTMin">--</span> a
+                <span id="lblTMax">--</span>°C) |
+                Umid (<span id="lblHMin">--</span> a
+                <span id="lblHMax">--</span>%)
+            </p>
+        </div>
+
+        <div class="actions">
+            <button id="btnPdf" class="btn-primary">Exportar PDF Temp/Umid</button>
+            <button id="btnVoltar" class="btn-secundary">Voltar</button>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabsGroup">
+        <div class="tab active" data-periodo="diario">Hoje</div>
+        <div class="tab" data-periodo="semanal">7 Dias</div>
+        <div class="tab" data-periodo="mensal">Este Mês</div>
+        <div class="tab" data-periodo="anual">Este Ano</div>
+    </div>
+
+    <div class="chart-container" id="containerGrafico">
+        <canvas id="mainChart"></canvas>
+    </div>
+
+    <div class="list-container">
+        <div id="lista-historico">
+            <p style="text-align:center;padding:40px">Aguardando inicialização...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   FIREBASE
+   ========================================================= */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCXh0pBOF4X7ERQh3NvLcClgltnoXEWlTs",
+  authDomain: "panorama-48794.firebaseapp.com",
+  databaseURL: "https://panorama-48794-default-rtdb.firebaseio.com",
+  projectId: "panorama-48794",
+  storageBucket: "panorama-48794.firebasestorage.app",
+  messagingSenderId: "543060637587",
+  appId: "1:543060637587:web:5b91b4dce3ba306b009a66"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.database();
+const auth = firebase.auth();
+
+auth.onAuthStateChanged(user => {
+    if (!user) {
+        window.location.href = "index.html";
+    }
+});
+
+/* =========================================================
+   ESTADO DA APLICAÇÃO
+   ========================================================= */
+
+const state = {
+    sensorID: new URLSearchParams(window.location.search).get("id") || "SENSOR_01",
+    sensorConfig: null,
+    globalData: [],
+    chartInstance: null,
+    periodoAtual: "diario",
+    limites: { tMin: 2, tMax: 8, hMin: 30, hMax: 70 }
+};
+
+let elements = {};
+
+document.addEventListener("DOMContentLoaded", () => {
+    elements = {
+        sensorNome: document.getElementById("sensorNome"),
+        sensorLocal: document.getElementById("sensorLocal"),
+        lblTMin: document.getElementById("lblTMin"),
+        lblTMax: document.getElementById("lblTMax"),
+        lblHMin: document.getElementById("lblHMin"),
+        lblHMax: document.getElementById("lblHMax"),
+        erroFirebase: document.getElementById("erroFirebase"),
+        listaHistorico: document.getElementById("lista-historico"),
+        btnPdf: document.getElementById("btnPdf"),
+        btnVoltar: document.getElementById("btnVoltar"),
+        tabsGroup: document.getElementById("tabsGroup"),
+        chartCtx: document.getElementById("mainChart")
+            ? document.getElementById("mainChart").getContext("2d")
+            : null
+    };
+
+    setupEventListeners();
+    carregarSensorESuasConfiguracoes();
+});
+
+function setupEventListeners() {
+    elements.btnVoltar.addEventListener("click", voltarPainel);
+    elements.btnPdf.addEventListener("click", exportarPDF);
+
+    elements.tabsGroup.addEventListener("click", event => {
+        const tab = event.target.closest(".tab");
+        if (!tab) return;
+
+        elements.tabsGroup.querySelectorAll(".tab").forEach(item =>
+            item.classList.remove("active")
+        );
+        tab.classList.add("active");
+
+        state.periodoAtual = tab.dataset.periodo;
+        fetchData(state.periodoAtual);
+    });
+}
+
+/* =========================================================
+   FUNÇÕES GERAIS
+   ========================================================= */
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function dataLocalISO(data) {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, "0");
+    const dia = String(data.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+}
+
+function estaNoPeriodo(timestamp, periodo, agora) {
+    const data = new Date(timestamp);
+
+    if (Number.isNaN(data.getTime())) return false;
+
+    const inicioHoje = new Date(
+        agora.getFullYear(),
+        agora.getMonth(),
+        agora.getDate()
+    ).getTime();
+
+    const seteDiasAtras =
+        agora.getTime() - 7 * 24 * 60 * 60 * 1000;
+
+    switch (periodo) {
+        case "diario":
+            return timestamp >= inicioHoje &&
+                   timestamp <= agora.getTime();
+
+        case "semanal":
+            return timestamp >= seteDiasAtras &&
+                   timestamp <= agora.getTime();
+
+        case "mensal":
+            return data.getMonth() === agora.getMonth() &&
+                   data.getFullYear() === agora.getFullYear();
+
+        case "anual":
+            return data.getFullYear() === agora.getFullYear();
+
+        default:
+            return false;
+    }
+}
+
+function formatarDataHora(timestamp, incluirSegundos = true) {
+    const data = new Date(timestamp);
+
+    return {
+        data: data.toLocaleDateString("pt-BR"),
+        hora: data.toLocaleTimeString(
+            "pt-BR",
+            incluirSegundos
+                ? { hour: "2-digit", minute: "2-digit", second: "2-digit" }
+                : { hour: "2-digit", minute: "2-digit" }
+        )
+    };
+}
+
+function checarErro(temp, hum) {
+    const erroTemp =
+        temp > state.limites.tMax || temp < state.limites.tMin;
+
+    const erroHum =
+        hum > state.limites.hMax || hum < state.limites.hMin;
+
+    return {
+        erroTemp,
+        erroHum,
+        temErro: erroTemp || erroHum
+    };
+}
+
+/* =========================================================
+   EXTRAIR TIMESTAMP DOS REGISTROS
+   ========================================================= */
+
+function extrairTimestampHistorico(obj, chavePai) {
+    const direto = obj.timestamp ?? obj.ts;
+
+    if (direto !== undefined && direto !== null) {
+        const numero = Number(direto);
+
+        if (Number.isFinite(numero) && numero > 0) {
+            return numero;
+        }
+    }
+
+    const correspondencia = String(chavePai ?? "")
+        .match(/^(\d{10,13})(?:_|$)/);
+
+    if (correspondencia) {
+        return Number(correspondencia[1]);
+    }
+
+    const numero = Number(chavePai);
+
+    if (Number.isFinite(numero) && numero > 0) {
+        return numero;
+    }
+
+    return null;
+}
+
+/* =========================================================
+   CARREGAMENTO DA CONFIGURAÇÃO DO SENSOR
+   ========================================================= */
+
+async function carregarSensorESuasConfiguracoes() {
+    try {
+        const snap =
+            await db.ref(`central_sensores/${state.sensorID}`).once("value");
+
+        if (snap.exists()) {
+            state.sensorConfig = snap.val();
+
+            elements.sensorNome.textContent = state.sensorID;
+
+            elements.sensorLocal.textContent =
+                state.sensorConfig.nome ||
+                state.sensorConfig.local ||
+                "Local não definido";
+
+            const config = state.sensorConfig;
+
+            if (config.tempMin !== undefined &&
+                config.tempMin !== null) {
+                state.limites.tMin = Number(config.tempMin);
+            }
+
+            if (config.tempMax !== undefined &&
+                config.tempMax !== null) {
+                state.limites.tMax = Number(config.tempMax);
+            }
+
+            if (config.humMin !== undefined &&
+                config.humMin !== null) {
+                state.limites.hMin = Number(config.humMin);
+            }
+
+            if (config.humMax !== undefined &&
+                config.humMax !== null) {
+                state.limites.hMax = Number(config.humMax);
+            }
+        } else {
+            elements.sensorNome.textContent = state.sensorID;
+            elements.sensorLocal.textContent = "Sensor cadastrado";
+        }
+
+        elements.lblTMin.textContent = state.limites.tMin;
+        elements.lblTMax.textContent = state.limites.tMax;
+        elements.lblHMin.textContent = state.limites.hMin;
+        elements.lblHMax.textContent = state.limites.hMax;
+
+        await fetchData("diario");
+    } catch (error) {
+        console.error("Erro ao carregar configurações:", error);
+
+        elements.erroFirebase.innerHTML =
+            `<div class="erro">Erro ao carregar configurações: ${escapeHtml(error.message)}</div>`;
+
+        await fetchData("diario");
+    }
+}
+
+/* =========================================================
+   HISTÓRICO DE TEMPERATURA E UMIDADE
+   ========================================================= */
+
+async function fetchData(periodo) {
+    elements.listaHistorico.innerHTML =
+        '<p style="text-align:center;padding:40px">Sincronizando leituras...</p>';
+
+    state.globalData = [];
+
+    if (state.chartInstance) {
+        state.chartInstance.destroy();
+        state.chartInstance = null;
+    }
+
+    try {
+        const agora = new Date();
+        const dataHojeStr = dataLocalISO(agora);
+
+        let snapshot;
+
+        if (periodo === "diario") {
+            const refHoje =
+                db.ref(`historico/${state.sensorID}/diario/${dataHojeStr}`);
+
+            snapshot = await refHoje.once("value");
+        }
+
+        if (!snapshot || !snapshot.exists()) {
+            const refGeral =
+                db.ref(`historico/${state.sensorID}/diario`).limitToLast(1500);
+
+            snapshot = await refGeral.once("value");
+        }
+
+        if (!snapshot.exists()) {
+            return mostrarSemDados();
+        }
+
+        const base = snapshot.val();
+
+        function varrerEProcessar(obj, chavePai = null) {
+            if (!obj || typeof obj !== "object") return;
+
+            if (
+                obj.temp !== undefined ||
+                obj.hum !== undefined ||
+                obj.t !== undefined
+            ) {
+                const temperatura =
+                    obj.temp !== undefined
+                        ? Number(obj.temp)
+                        : Number(obj.t);
+
+                const umidade =
+                    obj.hum !== undefined
+                        ? Number(obj.hum)
+                        : Number(obj.h);
+
+                if (!Number.isFinite(temperatura) ||
+                    !Number.isFinite(umidade)) {
+                    return;
+                }
+
+                let ts = extrairTimestampHistorico(obj, chavePai);
+
+                if (ts === null) return;
+
+                if (ts < 1e11) {
+                    ts = ts * 1000;
+                }
+
+                if (!estaNoPeriodo(ts, periodo, agora)) return;
+
+                const dataObj = new Date(ts);
+
+                if (isNaN(dataObj.getTime())) return;
+
+                const formatado = formatarDataHora(ts, false);
+
+                state.globalData.push({
+                    ts: ts,
+                    temp: temperatura,
+                    hum: umidade,
+                    data: formatado.data,
+                    hora: formatado.hora
+                });
+
+                return;
+            }
+
+            Object.keys(obj).forEach(chave => {
+                const subItem = obj[chave];
+
+                if (subItem && typeof subItem === "object") {
+                    varrerEProcessar(subItem, chave);
+                }
+            });
+        }
+
+        varrerEProcessar(base);
+
+        const mapaUnico = new Map();
+
+        state.globalData.forEach(item => {
+            mapaUnico.set(
+                `${item.ts}_${item.temp}_${item.hum}`,
+                item
+            );
+        });
+
+        state.globalData =
+            [...mapaUnico.values()].sort((a, b) => b.ts - a.ts);
+
+        if (!state.globalData.length) {
+            return mostrarSemDados();
+        }
+
+        renderUI();
+        renderChart(periodo);
+
+    } catch (error) {
+        console.error("Erro ao carregar histórico:", error);
+
+        elements.listaHistorico.innerHTML =
+            `<div class="erro"><b>Erro ao carregar histórico.</b><br><br>${escapeHtml(error.message)}</div>`;
+    }
+}
+
+function renderUI() {
+    elements.listaHistorico.innerHTML = "";
+
+    let ultimaData = "";
+
+    state.globalData.forEach(item => {
+        if (item.data !== ultimaData) {
+            const divider = document.createElement("div");
+            divider.className = "data-divider";
+            divider.textContent = item.data;
+
+            elements.listaHistorico.appendChild(divider);
+            ultimaData = item.data;
+        }
+
+        const { erroTemp, erroHum, temErro } =
+            checarErro(item.temp, item.hum);
+
+        const div = document.createElement("div");
+        div.className = `item ${temErro ? "alerta" : ""}`;
+
+        div.innerHTML = `
+            <div><b>${escapeHtml(item.hora)}</b></div>
+            <div style="display:flex;gap:20px;text-align:right">
+                <div>
+                    <small>TEMP</small><br>
+                    <span class="${erroTemp ? "valor-critico" : ""}">
+                        ${item.temp.toFixed(1)}°C
+                    </span>
+                </div>
+                <div>
+                    <small>UMID</small><br>
+                    <span class="${erroHum ? "valor-critico" : ""}">
+                        ${item.hum.toFixed(1)}%
+                    </span>
+                </div>
+                <div>
+                    <small>STATUS</small><br>
+                    <span class="${temErro ? "valor-critico" : "normal"}">
+                        ${temErro ? "ALERTA" : "OK"}
+                    </span>
+                </div>
+            </div>
+        `;
+
+        elements.listaHistorico.appendChild(div);
+    });
+}
+
+function renderChart(periodo) {
+    if (!elements.chartCtx) return;
+
+    const dados =
+        [...state.globalData].sort((a, b) => a.ts - b.ts);
+
+    const gradTemp =
+        elements.chartCtx.createLinearGradient(0, 0, 0, 300);
+
+    gradTemp.addColorStop(0, "rgba(244, 63, 94, 0.2)");
+    gradTemp.addColorStop(1, "rgba(244, 63, 94, 0)");
+
+    const gradHum =
+        elements.chartCtx.createLinearGradient(0, 0, 0, 300);
+
+    gradHum.addColorStop(0, "rgba(0, 122, 255, 0.2)");
+    gradHum.addColorStop(1, "rgba(0, 122, 255, 0)");
+
+    state.chartInstance = new Chart(elements.chartCtx, {
+        type: "line",
+
+        data: {
+            labels: dados.map(item =>
+                (periodo === "diario" || periodo === "semanal")
+                    ? `${item.data.split("/")[0]}/${item.data.split("/")[1]} ${item.hora}`
+                    : item.data
+            ),
+
+            datasets: [
+                {
+                    label: "Temperatura (°C)",
+                    data: dados.map(item => item.temp),
+                    borderColor: "#f43f5e",
+                    backgroundColor: gradTemp,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: dados.length > 40 ? 0 : 3,
+                    borderWidth: 2
+                },
+                {
+                    label: "Umidade (%)",
+                    data: dados.map(item => item.hum),
+                    borderColor: "#007aff",
+                    backgroundColor: gradHum,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: dados.length > 40 ? 0 : 3,
+                    borderWidth: 2
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    position: "top"
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        autoSkip: true,
+                        maxTicksLimit: 8
+                    }
+                },
+                y: {
+                    grid: {
+                        color: "#f1f5f9"
+                    }
+                }
+            }
+        }
+    });
+}
+
+function mostrarSemDados() {
+    elements.listaHistorico.innerHTML =
+        '<p style="text-align:center;padding:40px">Nenhum registro encontrado no período selecionado.</p>';
+}
+
+/* =========================================================
+   PDF - TEMPERATURA E UMIDADE
+   ========================================================= */
+
+async function exportarPDF() {
+    if (!state.globalData.length) {
+        alert("Não existem leituras para exportar.");
+        return;
+    }
+
+    const jsPDF = window.jspdf
+        ? window.jspdf.jsPDF
+        : window.jsPDF;
+
+    if (!jsPDF) {
+        alert("Biblioteca de PDF não foi carregada.");
+        return;
+    }
+
+    const doc = new jsPDF();
+
+    const aba =
+        document.querySelector("#tabsGroup .tab.active").innerText;
+
+    const textoOriginal = elements.btnPdf.innerText;
+
+    elements.btnPdf.disabled = true;
+
+    try {
+        const porPagina = 26;
+
+        const totalPaginas = Math.max(
+            1,
+            Math.ceil(state.globalData.length / porPagina)
+        );
+
+        function desenharHeader(pagina) {
+            doc.setFillColor(26, 54, 93);
+            doc.rect(0, 0, 210, 38, "F");
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+            doc.text("NEWENERGY", 15, 16);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.text(
+                "RELATÓRIO DE TEMPERATURA E UMIDADE",
+                15, 23
+            );
+
+            doc.setFontSize(8);
+
+            doc.text(
+                `SENSOR: ${state.sensorID} (${elements.sensorLocal.textContent})`,
+                15, 29
+            );
+
+            doc.text(
+                `FILTRO: ${aba.toUpperCase()}`,
+                195, 15,
+                { align: "right" }
+            );
+
+            doc.text(
+                `EMISSÃO: ${new Date().toLocaleDateString("pt-BR")}`,
+                195, 21,
+                { align: "right" }
+            );
+
+            doc.text(
+                `PÁGINA: ${pagina} / ${totalPaginas}`,
+                195, 27,
+                { align: "right" }
+            );
+
+            doc.setFillColor(0, 122, 255);
+            doc.rect(0, 38, 210, 1.2, "F");
+
+            doc.setFillColor(241, 245, 249);
+            doc.rect(15, 43, 180, 10, "F");
+
+            doc.setTextColor(71, 85, 105);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(7.5);
+
+            doc.text(
+                `LIMITES -> Temp: ${state.limites.tMin}°C a ${state.limites.tMax}°C | Umidade: ${state.limites.hMin}% a ${state.limites.hMax}%`,
+                20, 49.5
+            );
+        }
+
+        function desenharTabelaHeader(y) {
+            doc.setFillColor(245, 248, 251);
+            doc.rect(15, y - 6, 180, 10, "F");
+
+            doc.setTextColor(26, 54, 93);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+
+            doc.text("DATA / HORA", 20, y);
+            doc.text("TEMPERATURA", 80, y);
+            doc.text("UMIDADE", 130, y);
+            doc.text("STATUS", 170, y);
+
+            return y + 10;
+        }
+
+        let pagina = 1;
+
+        desenharHeader(pagina);
+
+        let y = desenharTabelaHeader(62);
+
+        for (let i = 0; i < state.globalData.length; i++) {
+            const item = state.globalData[i];
+
+            if (y > 280) {
+                doc.addPage();
+                pagina++;
+                desenharHeader(pagina);
+                y = desenharTabelaHeader(62);
+            }
+
+            const { temErro } =
+                checarErro(item.temp, item.hum);
+
+            if (temErro) {
+                doc.setFillColor(255, 241, 242);
+                doc.rect(15, y - 5, 180, 8, "F");
+
+                doc.setTextColor(225, 29, 72);
+                doc.setFont("helvetica", "bold");
+            } else {
+                doc.setTextColor(51, 65, 85);
+                doc.setFont("helvetica", "normal");
+            }
+
+            doc.setFontSize(8);
+
+            doc.text(`${item.data} ${item.hora}`, 20, y);
+            doc.text(`${item.temp.toFixed(1)}°C`, 85, y);
+            doc.text(`${item.hum.toFixed(1)}%`, 135, y);
+            doc.text(temErro ? "ALERTA" : "OK", 170, y);
+
+            y += 8;
+
+            if (i % 20 === 0) {
+                elements.btnPdf.innerText =
+                    `Gerando... ${Math.round((i / state.globalData.length) * 100)}%`;
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, 1)
+                );
+            }
+        }
+
+        doc.setFontSize(7);
+        doc.setTextColor(148, 163, 184);
+
+        doc.text(
+            "NewEnergy - Monitoramento Ambiental",
+            105, 292,
+            { align: "center" }
+        );
+
+        doc.save(
+            `Relatorio_TempUmid_${state.sensorID}.pdf`
+        );
+
+    } catch (error) {
+        console.error("Erro ao gerar PDF:", error);
+        alert("Não foi possível gerar o PDF.");
+    } finally {
+        elements.btnPdf.disabled = false;
+        elements.btnPdf.innerText = textoOriginal;
+    }
+}
+
+/* =========================================================
+   NAVEGAÇÃO
+   ========================================================= */
+
+function voltarPainel() {
+    window.location.href = "admin.html";
+}
+
+</script>
+
+<!-- =====================================================
+     RODAPÉ NEWENERGY
+     ===================================================== -->
+
+<footer class="footer-newenergy">
+
+    <p class="footer-nome">
+        NEWENERGY SOLUÇÕES
+    </p>
+
+    <p class="footer-descricao">
+        Automação e Monitoramento Inteligente
+    </p>
+
+    <p class="footer-desenvolvedor">
+        Desenvolvido por Alessandro Souza Pereira
+    </p>
+
+    <div class="footer-contatos">
+
+        <a
+            href="https://www.instagram.com/newenergy.solucoes/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-instagram">
+            📷 @newenergy.solucoes
+        </a>
+
+        <a
+            href="https://wa.me/5582987064292"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-whatsapp">
+            💬 (82) 98706-4292
+        </a>
+
+    </div>
+
+    <p class="footer-direitos">
+        © 2026 NewEnergy. Todos os direitos reservados.
+    </p>
+
+</footer>
+
+</body>
+</html>
