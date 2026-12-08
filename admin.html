@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Central NewEnergy</title>
 
   <!-- Mesma versão do Firebase utilizada no index.html -->
@@ -12,64 +12,83 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
+    html, body {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     .campo {
       width: 100%;
       box-sizing: border-box;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: .875rem;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.9375rem; /* Evita auto-zoom no iOS */
+      line-height: 1.35;
       color: #1e293b;
       outline: none;
-      transition: border-color .15s ease, box-shadow .15s ease;
+      transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
     }
 
     .campo:focus {
       border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
       background: #ffffff;
     }
 
     .btn-ir-acao {
+      min-height: 48px;
+      touch-action: manipulation;
       transition: transform .08s ease, background-color .15s ease, border-color .15s ease;
     }
 
     .btn-ir-acao:active {
       transform: scale(.98);
     }
+
+    .modal-scroll {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
   </style>
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-dvh flex flex-col">
 
 <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
-  <div class="max-w-7xl mx-auto px-5 py-4 flex flex-wrap gap-3 justify-between items-center">
+  <div class="max-w-7xl mx-auto px-4 sm:px-5 py-3 sm:py-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-between sm:items-center">
 
-    <div id="logoAdmin" class="cursor-pointer select-none"
-         title="Clique 5 vezes para opções administrativas">
-      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">CENTRAL NEWENERGY</h1>
-      <p class="text-xs sm:text-sm text-blue-600 font-medium">Monitoramento Geral</p>
+    <div class="flex items-center justify-between gap-2">
+      <div id="logoAdmin" class="cursor-pointer select-none min-w-0"
+           title="Clique 5 vezes para opções administrativas">
+        <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 truncate">CENTRAL NEWENERGY</h1>
+        <p class="text-xs text-blue-600 font-medium">Monitoramento Geral</p>
+      </div>
+
+      <span id="status" class="text-[11px] sm:text-sm text-slate-500 shrink-0 sm:hidden">
+        ● Verificando...
+      </span>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
 
-      <span id="status" class="text-xs sm:text-sm text-slate-500 mr-1">
+      <span id="statusDesktop" class="hidden sm:inline text-sm text-slate-500 mr-1">
         ● Verificando autenticação...
       </span>
 
       <button onclick="solicitarPermissaoPush()" id="btnPush"
-        class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold px-3 py-2 rounded-xl text-xs transition">
-        🔔 Alertas Push
+        class="flex-1 sm:flex-initial bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold px-3 py-2 rounded-xl text-xs transition min-h-[38px]">
+        🔔 Alertas
       </button>
 
       <button id="btnNovoSensor" onclick="abrirModal()"
-        class="hidden bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+        class="hidden flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition min-h-[38px]">
         + Novo Sensor
       </button>
 
       <button onclick="fazerLogout()"
-        class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-xl text-xs transition">
+        class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition min-h-[38px]">
         Sair
       </button>
 
@@ -77,17 +96,17 @@
   </div>
 </header>
 
-<main class="max-w-7xl w-full mx-auto px-5 py-6 flex-1">
-  <div id="sensores" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-5 py-4 sm:py-6 flex-1">
+  <div id="sensores" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
 </main>
 
 <!-- MODAL DO SENSOR -->
 
-<div id="modal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4 z-50 overflow-y-auto">
+<div id="modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
 
-  <div class="bg-white rounded-2xl p-6 w-full max-w-lg my-8 max-h-[90vh] overflow-y-auto border border-slate-200 shadow-xl">
+  <div class="modal-scroll bg-white rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 w-full max-w-lg max-h-[88dvh] overflow-y-auto border border-slate-200 shadow-xl">
 
-    <div class="flex justify-between items-center mb-5 border-b border-slate-100 pb-3">
+    <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3 sticky top-0 bg-white z-10">
 
       <div>
         <h2 id="titulo" class="text-lg font-bold text-slate-900">
@@ -98,7 +117,7 @@
         </p>
       </div>
 
-      <button onclick="fecharModal()" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">
+      <button type="button" onclick="fecharModal()" class="text-slate-400 hover:text-slate-700 font-bold px-3 py-1.5 rounded-lg bg-slate-50">
         ✕
       </button>
 
@@ -106,7 +125,7 @@
 
     <form id="formSensor" onsubmit="salvar(event)" class="space-y-4">
 
-      <div class="space-y-2">
+      <div class="space-y-2.5">
         <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
           Informações Principais
         </span>
@@ -116,7 +135,7 @@
         <input id="cliente" required placeholder="Nome do Cliente" class="campo">
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-slate-100">
+      <div class="space-y-2.5 pt-3 border-t border-slate-100">
 
         <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
           Limites de Alerta
@@ -125,29 +144,29 @@
         <div class="grid grid-cols-2 gap-2.5">
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
-              Temperatura mínima (°C)
+            <label class="text-xs font-medium text-slate-600 block mb-1">
+              Temp. mínima (°C)
             </label>
             <input id="tempMin" type="number" step="0.1" placeholder="2.0" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
-              Temperatura máxima (°C)
+            <label class="text-xs font-medium text-slate-600 block mb-1">
+              Temp. máxima (°C)
             </label>
             <input id="tempMax" type="number" step="0.1" placeholder="8.0" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
-              Umidade mínima (%)
+            <label class="text-xs font-medium text-slate-600 block mb-1">
+              Umid. mínima (%)
             </label>
             <input id="humMin" type="number" step="0.1" placeholder="30" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
-              Umidade máxima (%)
+            <label class="text-xs font-medium text-slate-600 block mb-1">
+              Umid. máxima (%)
             </label>
             <input id="humMax" type="number" step="0.1" placeholder="70" class="campo">
           </div>
@@ -161,6 +180,7 @@
         <input
           id="emailAlerta"
           type="text"
+          inputmode="email"
           placeholder="tecnico@empresa.com; gerente@empresa.com"
           class="campo"
         >
@@ -171,7 +191,7 @@
 
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-slate-100">
+      <div class="space-y-2.5 pt-3 border-t border-slate-100">
 
         <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
           Parâmetros Operacionais
@@ -180,15 +200,15 @@
         <div class="grid grid-cols-2 gap-2.5">
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
+            <label class="text-xs font-medium text-slate-600 block mb-1">
               Leitura (segundos)
             </label>
             <input id="freqRegistro" type="number" min="1" value="60" required class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
-              Intervalo de alerta (minutos)
+            <label class="text-xs font-medium text-slate-600 block mb-1">
+              Intervalo alerta (min)
             </label>
             <input id="intervaloAlerta" type="number" min="1" value="15" class="campo">
           </div>
@@ -196,7 +216,7 @@
         </div>
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-slate-100">
+      <div class="space-y-2.5 pt-3 border-t border-slate-100">
 
         <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
           Calibração
@@ -205,15 +225,15 @@
         <div class="grid grid-cols-2 gap-2.5">
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
-              Offset de temperatura
+            <label class="text-xs font-medium text-slate-600 block mb-1">
+              Offset temperatura
             </label>
             <input id="offsetTemp" type="number" step="0.1" value="0" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-medium text-slate-600">
-              Offset de umidade
+            <label class="text-xs font-medium text-slate-600 block mb-1">
+              Offset umidade
             </label>
             <input id="offsetHum" type="number" step="0.1" value="0" class="campo">
           </div>
@@ -222,38 +242,38 @@
 
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-slate-100">
+      <div class="space-y-2.5 pt-3 border-t border-slate-100">
 
         <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
           Mapeamento Firebase
         </span>
 
-        <label class="text-xs font-medium text-slate-600">
+        <label class="text-xs font-medium text-slate-600 block">
           Rota temperatura
         </label>
         <input id="rotaTemp" required class="campo" placeholder="sensores/SENSOR_01/temp">
 
-        <label class="text-xs font-medium text-slate-600">
+        <label class="text-xs font-medium text-slate-600 block">
           Rota umidade
         </label>
         <input id="rotaHum" required class="campo" placeholder="sensores/SENSOR_01/hum">
 
-        <label class="text-xs font-medium text-slate-600">
+        <label class="text-xs font-medium text-slate-600 block">
           Rota último contato
         </label>
         <input id="rotaLastSeen" required class="campo" placeholder="sensores/SENSOR_01/last_seen">
 
       </div>
 
-      <div class="flex gap-2.5 pt-4 border-t border-slate-100">
+      <div class="flex gap-2.5 pt-4 border-t border-slate-100 sticky bottom-0 bg-white pb-1">
 
         <button type="button" onclick="fecharModal()"
-          class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-sm transition">
+          class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-xl text-sm transition min-h-[44px]">
           Cancelar
         </button>
 
         <button id="salvarBtn" type="submit"
-          class="w-2/3 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          class="w-2/3 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl text-sm transition min-h-[44px]">
           Salvar Configurações
         </button>
 
@@ -265,59 +285,59 @@
 
 <!-- MODAL CONTROLE A/C MULTIMARCAS & GRAVAÇÃO DIRETA POR BOTÃO (ESP32) -->
 
-<div id="modalIR" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4 z-50 overflow-y-auto">
+<div id="modalIR" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
 
-  <div class="bg-white rounded-2xl p-6 w-full max-w-xl my-8 max-h-[92vh] overflow-y-auto border border-slate-200 shadow-xl">
+  <div class="modal-scroll bg-white rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 w-full max-w-xl max-h-[88dvh] overflow-y-auto border border-slate-200 shadow-xl">
 
-    <div class="flex justify-between items-start pb-3 border-b border-slate-100">
+    <div class="flex justify-between items-start pb-3 border-b border-slate-100 sticky top-0 bg-white z-10">
 
-      <div>
-        <h2 id="tituloIR" class="text-lg font-bold text-slate-900">
+      <div class="min-w-0 pr-2">
+        <h2 id="tituloIR" class="text-lg font-bold text-slate-900 truncate">
           Controle de Ar-Condicionado
         </h2>
-        <p id="subtituloIR" class="text-xs text-slate-500 mt-0.5">
+        <p id="subtituloIR" class="text-xs text-slate-500 mt-0.5 truncate">
           --
         </p>
       </div>
 
-      <button type="button" onclick="fecharModalIR()" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">
+      <button type="button" onclick="fecharModalIR()" class="text-slate-400 hover:text-slate-700 font-bold px-3 py-1.5 rounded-lg bg-slate-50 shrink-0">
         ✕
       </button>
 
     </div>
 
-    <div class="space-y-4 mt-4">
+    <div class="space-y-3.5 mt-4">
 
       <!-- BARRA DE MODO: OPERAR VS GRAVAR IR NO PRÓPRIO BOTÃO -->
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200/90 rounded-xl px-4 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-3">
 
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span id="badgeModoInteracao" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
               Modo Comando
             </span>
-            <span id="statusCapturaIR" class="text-xs text-slate-500 truncate">
+            <span id="statusCapturaIR" class="text-xs text-slate-500">
               Clique nos botões para controlar
             </span>
           </div>
-          <p id="dicaModoInteracao" class="text-[11px] text-slate-500 mt-1">
+          <p id="dicaModoInteracao" class="text-[11px] text-slate-500 mt-1 leading-relaxed">
             Toque em qualquer botão para enviar. Ative <strong>Gravar IR</strong> para ensinar o sinal direto no botão clicado.
           </p>
         </div>
 
         <button id="btnToggleGravarIR" type="button" onclick="alternarModoGravarIR()"
-          class="shrink-0 bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+          class="w-full sm:w-auto shrink-0 bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition min-h-[42px]">
           ⏺ Gravar IR: OFF
         </button>
 
       </div>
 
-      <!-- SELETOR DE MARCA (OPCIONAL / FALLBACK MULTIMARCAS) -->
+      <!-- SELETOR DE MARCA E ESTADO -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
         <div>
           <label class="text-xs font-medium text-slate-600 block mb-1">
-            Marca / Protocolo (opcional se usar IR gravado)
+            Marca / Protocolo
           </label>
           <select id="acMarca" class="campo" onchange="salvarPreferenciaMarcaAC()">
             <option value="GRAVADO_IR">Priorizar Código IR Gravado</option>
@@ -326,12 +346,11 @@
             <option value="SAMSUNG">Samsung</option>
             <option value="GREE">Gree</option>
             <option value="MIDEA">Midea</option>
-            <option value="CARRIER">Carrier</option>
             <option value="FUJITSU">Fujitsu</option>
-            <option value="HITACHI">Hitachi</option>
             <option value="PANASONIC">Panasonic</option>
             <option value="TCL">TCL</option>
-            <option value="ELECTROLUX">Electrolux</option>
+            <option value="CARRIER">Carrier / Outro (IR)</option>
+            <option value="ELECTROLUX">Electrolux / Outro (IR)</option>
           </select>
         </div>
 
@@ -347,57 +366,57 @@
 
       </div>
 
-      <!-- BOTÕES PRINCIPAIS: LIGAR / DESLIGAR / TEMPERATURA (+ / -) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- BOTÕES PRINCIPAIS: LIGAR / DESLIGAR -->
+      <div class="grid grid-cols-2 gap-2.5">
 
         <button id="btnAcOn" type="button" onclick="acaoBotaoIR('power_on')"
-          class="btn-ir-acao flex items-center justify-between bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900 font-semibold px-4 py-3.5 rounded-xl text-sm">
+          class="btn-ir-acao flex items-center justify-between bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900 font-semibold px-3.5 py-3 rounded-xl text-sm">
           <span>⚡ Ligar</span>
-          <span id="tag-power_on" class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-slate-500 border border-slate-200/70">Padrão</span>
+          <span id="tag-power_on" class="text-[10px] px-1.5 py-0.5 rounded bg-white/80 text-slate-500 border border-slate-200/70">Padrão</span>
         </button>
 
         <button id="btnAcOff" type="button" onclick="acaoBotaoIR('power_off')"
-          class="btn-ir-acao flex items-center justify-between bg-rose-50 hover:bg-rose-100/80 border border-rose-200 text-rose-900 font-semibold px-4 py-3.5 rounded-xl text-sm">
+          class="btn-ir-acao flex items-center justify-between bg-rose-50 hover:bg-rose-100/80 border border-rose-200 text-rose-900 font-semibold px-3.5 py-3 rounded-xl text-sm">
           <span>⏻ Desligar</span>
-          <span id="tag-power_off" class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-slate-500 border border-slate-200/70">Padrão</span>
+          <span id="tag-power_off" class="text-[10px] px-1.5 py-0.5 rounded bg-white/80 text-slate-500 border border-slate-200/70">Padrão</span>
         </button>
 
       </div>
 
       <!-- CONTROLE DE TEMPERATURA COM GRAVAÇÃO DIRETA NO + E NO - -->
-      <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5">
+      <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3">
 
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
 
           <button id="btnTempMenos" type="button" onclick="acaoBotaoIR('temp_down')"
-            class="btn-ir-acao flex-1 flex items-center justify-between bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3.5 py-3 rounded-xl text-sm">
+            class="btn-ir-acao flex-1 flex flex-col sm:flex-row sm:items-center justify-between bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3 py-2.5 rounded-xl text-xs sm:text-sm">
             <span>− Temp</span>
-            <span id="tag-temp_down" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Padrão</span>
+            <span id="tag-temp_down" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 mt-1 sm:mt-0 w-fit">Padrão</span>
           </button>
 
-          <div class="px-3 text-center">
-            <span class="text-[11px] text-slate-400 block">Alvo</span>
-            <strong id="acTempDisplay" class="text-2xl font-bold text-slate-900">23°C</strong>
+          <div class="px-2 sm:px-3 text-center shrink-0">
+            <span class="text-[10px] text-slate-400 block uppercase">Alvo</span>
+            <strong id="acTempDisplay" class="text-xl sm:text-2xl font-bold text-slate-900">23°C</strong>
           </div>
 
           <button id="btnTempMais" type="button" onclick="acaoBotaoIR('temp_up')"
-            class="btn-ir-acao flex-1 flex items-center justify-between bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3.5 py-3 rounded-xl text-sm">
+            class="btn-ir-acao flex-1 flex flex-col sm:flex-row sm:items-center justify-between bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3 py-2.5 rounded-xl text-xs sm:text-sm">
             <span>+ Temp</span>
-            <span id="tag-temp_up" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Padrão</span>
+            <span id="tag-temp_up" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 mt-1 sm:mt-0 w-fit">Padrão</span>
           </button>
 
         </div>
 
       </div>
 
-      <!-- MODO, VENTILADOR E OSCILAÇÃO (TAMBÉM GRAVÁVEIS POR BOTÃO) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <!-- MODO, VENTILADOR E OSCILAÇÃO -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-medium text-slate-600">Modo</label>
             <button type="button" onclick="acaoBotaoIR('mode_' + document.getElementById('acModo').value)"
-              class="text-[11px] text-blue-600 hover:underline font-medium">
+              class="text-xs text-blue-600 hover:underline font-semibold py-0.5">
               <span id="tag-mode_cool" class="hidden"></span>
               Exec / Gravar
             </button>
@@ -415,7 +434,7 @@
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-medium text-slate-600">Ventilador</label>
             <button type="button" onclick="acaoBotaoIR('fan_' + document.getElementById('acFan').value)"
-              class="text-[11px] text-blue-600 hover:underline font-medium">
+              class="text-xs text-blue-600 hover:underline font-semibold py-0.5">
               Exec / Gravar
             </button>
           </div>
@@ -432,7 +451,7 @@
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-medium text-slate-600">Aletas</label>
             <button type="button" onclick="acaoBotaoIR('swing')"
-              class="text-[11px] text-blue-600 hover:underline font-medium">
+              class="text-xs text-blue-600 hover:underline font-semibold py-0.5">
               <span id="tag-swing" class="hidden"></span>
               Swing IR
             </button>
@@ -447,14 +466,14 @@
 
       </div>
 
-      <!-- RESUMO DISCRETO DE FUNÇÕES IR MEMORIZADAS -->
+      <!-- RESUMO DE FUNÇÕES IR MEMORIZADAS -->
       <div class="pt-2 border-t border-slate-100">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-xs font-semibold text-slate-600">
             Funções IR Memorizadas
           </span>
           <span class="text-[11px] text-slate-400">
-            Salvas automaticamente pelo ESP32
+            Salvas no ESP32
           </span>
         </div>
         <div id="listaComandosIR" class="flex flex-wrap gap-1.5">
@@ -462,9 +481,9 @@
         </div>
       </div>
 
-      <div class="flex justify-end pt-3 border-t border-slate-100">
+      <div class="flex justify-end pt-3 border-t border-slate-100 sticky bottom-0 bg-white pb-1">
         <button type="button" onclick="fecharModalIR()"
-          class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs transition">
+          class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-2.5 rounded-xl text-sm transition min-h-[44px]">
           Fechar
         </button>
       </div>
@@ -544,6 +563,13 @@ const ROTULOS_BOTOES_IR = {
 /* =====================================================
    FUNÇÕES AUXILIARES
 ===================================================== */
+
+function atualizarTextoStatus(texto) {
+  const s1 = document.getElementById("status");
+  const s2 = document.getElementById("statusDesktop");
+  if (s1) s1.textContent = texto;
+  if (s2) s2.textContent = texto;
+}
 
 function escapeHtml(valor) {
   return String(valor ?? "")
@@ -690,8 +716,7 @@ auth.onAuthStateChanged(user => {
 
     autenticado = true;
 
-    document.getElementById("status").textContent =
-      "● Sistema conectado";
+    atualizarTextoStatus("● Sistema conectado");
 
     if (!carregamentoIniciado) {
 
@@ -822,10 +847,10 @@ async function solicitarPermissaoPush() {
 
     const botao = document.getElementById("btnPush");
 
-    botao.textContent = "🔔 Alertas Ativos";
+    botao.textContent = "🔔 Ativos";
 
     botao.className =
-      "bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-2 rounded-xl text-xs transition";
+      "flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-2 rounded-xl text-xs transition min-h-[38px]";
 
   } else {
 
@@ -847,15 +872,15 @@ function atualizarVisualModoGravarIR() {
 
   if (modoGravarIrAtivo) {
     btn.textContent = "⏹ Gravando IR: ON";
-    btn.className = "shrink-0 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 font-semibold px-3.5 py-2 rounded-xl text-xs transition";
+    btn.className = "w-full sm:w-auto shrink-0 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition min-h-[42px]";
 
     badge.textContent = "Modo Gravar IR";
     badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
 
-    dica.innerHTML = "Clique no botão que deseja ensinar (ex.: <strong>Ligar</strong>, <strong>Desligar</strong>, <strong>+ Temp</strong> ou <strong>− Temp</strong>) e aponte o controle remoto para o ESP32.";
+    dica.innerHTML = "Toque no botão que deseja ensinar (<strong>Ligar</strong>, <strong>Desligar</strong>, <strong>+ Temp</strong> ou <strong>− Temp</strong>) e aponte o controle para o ESP32.";
   } else {
     btn.textContent = "⏺ Gravar IR: OFF";
-    btn.className = "shrink-0 bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold px-3.5 py-2 rounded-xl text-xs transition";
+    btn.className = "w-full sm:w-auto shrink-0 bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition min-h-[42px]";
 
     badge.textContent = "Modo Comando";
     badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700";
@@ -875,10 +900,10 @@ function atualizarTagsBotoesGravados() {
     const tag = document.getElementById(`tag-${chave}`);
     if (!tag) return;
     const gravado = Boolean(botoesIRGravados[chave] && botoesIRGravados[chave].codigo);
-    tag.textContent = gravado ? "IR Gravado" : "Padrão";
+    tag.textContent = gravado ? "IR OK" : "Padrão";
     tag.className = gravado
-      ? "text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800"
-      : "text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/80 text-slate-500 border border-slate-200/70";
+      ? "text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800"
+      : "text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/80 text-slate-500 border border-slate-200/70";
   });
 
   const total = Object.keys(botoesIRGravados).filter(k => botoesIRGravados[k] && botoesIRGravados[k].codigo).length;
@@ -900,7 +925,7 @@ function atualizarTagsBotoesGravados() {
         <span>✓ ${rotulo}</span>
         <button type="button" onclick="excluirBotaoIRGravado('${escapeHtml(chave)}')"
           title="Remover código IR deste botão"
-          class="text-cyan-700 hover:text-rose-600 font-bold ml-0.5">
+          class="text-cyan-700 hover:text-rose-600 font-bold px-1">
           ×
         </button>
       </span>
@@ -966,13 +991,13 @@ function abrirModalIR(id) {
 
     if (ir.captura_solicitada) {
       const alvoRotulo = ROTULOS_BOTOES_IR[ir.nome_alvo] || ir.rotulo_alvo || ir.nome_alvo || "botão";
-      statusCap.textContent = `Aguardando sinal IR para "${alvoRotulo}"...`;
-      statusCap.className = "text-xs font-semibold text-amber-700 truncate";
+      statusCap.textContent = `Aguardando IR: "${alvoRotulo}"...`;
+      statusCap.className = "text-xs font-semibold text-amber-700";
     } else {
       statusCap.textContent = modoGravarIrAtivo
         ? "Selecione o botão que deseja gravar"
         : "Pronto para operar";
-      statusCap.className = "text-xs text-slate-500 truncate";
+      statusCap.className = "text-xs text-slate-500";
     }
 
     botoesIRGravados = ir.botoes || {};
@@ -1022,10 +1047,9 @@ function acionarGravacaoNoBotao(chaveBotao) {
     rotulo_alvo: rotulo,
     solicitado_em: Math.floor(Date.now() / 1000)
   }).then(() => {
-    // Sai automaticamente do modo gravar após disparar a escuta no ESP32
     modoGravarIrAtivo = false;
     atualizarVisualModoGravarIR();
-    alert(`Gravação solicitada para o botão "${rotulo}". Aponte o controle remoto para o receptor IR do ${sensorIRAtual}.`);
+    alert(`Gravação solicitada para "${rotulo}". Aponte o controle remoto para o receptor IR do ${sensorIRAtual}.`);
   }).catch(erro => {
     console.error("Erro ao solicitar gravação IR:", erro);
     alert("Erro ao solicitar gravação IR no Firebase.");
@@ -1136,15 +1160,13 @@ function carregarSensores() {
       container.innerHTML =
         '<p class="text-slate-500 col-span-full text-center py-10">Nenhum sensor cadastrado.</p>';
 
-      document.getElementById("status").textContent =
-        "● Nenhum sensor";
+      atualizarTextoStatus("● Nenhum sensor");
 
       return;
 
     }
 
-    document.getElementById("status").textContent =
-      "● Sistema conectado";
+    atualizarTextoStatus("● Sistema conectado");
 
     snapshot.forEach(item => {
 
@@ -1158,8 +1180,7 @@ function carregarSensores() {
 
     console.error("Erro central_sensores:", erro);
 
-    document.getElementById("status").textContent =
-      "● Erro de conexão";
+    atualizarTextoStatus("● Erro de conexão");
 
   });
 
@@ -1186,7 +1207,7 @@ function criarCard(id, sensor) {
   card.id = `card-${id}`;
 
   card.className =
-    "bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 flex flex-col justify-between";
+    "bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col justify-between";
 
   card.innerHTML = `
 
@@ -1200,7 +1221,7 @@ function criarCard(id, sensor) {
             ${escapeHtml(id)}
           </p>
 
-          <h2 class="text-lg font-bold text-slate-900 truncate">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">
             ${escapeHtml(sensor.nome || "Sensor")}
           </h2>
 
@@ -1213,19 +1234,19 @@ function criarCard(id, sensor) {
         <div class="flex gap-1.5 shrink-0">
 
           <button onclick="editar('${escapeHtml(id)}')"
-            class="acao-admin hidden bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg text-xs transition"
+            class="acao-admin hidden bg-slate-100 hover:bg-slate-200 px-2.5 py-2 rounded-lg text-xs transition min-h-[36px]"
             title="Editar configurações">
             ✏️
           </button>
 
           <button onclick="excluir('${escapeHtml(id)}')"
-            class="acao-admin hidden bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg text-xs transition"
+            class="acao-admin hidden bg-slate-100 hover:bg-slate-200 px-2.5 py-2 rounded-lg text-xs transition min-h-[36px]"
             title="Excluir sensor da central">
             🗑️
           </button>
 
           <button onclick="apagarHistoricoSensor('${escapeHtml(id)}')"
-            class="acao-admin hidden bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition"
+            class="acao-admin hidden bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-2 rounded-lg text-xs font-bold transition min-h-[36px]"
             title="Apagar somente o histórico deste sensor">
             🧹
           </button>
@@ -1234,13 +1255,13 @@ function criarCard(id, sensor) {
 
       </div>
 
-      <div class="grid grid-cols-2 gap-3 mt-4">
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3.5">
 
         <div id="box-temp-${id}" class="bg-slate-50 rounded-xl p-3 text-center border border-slate-100">
 
           <span class="text-xs text-slate-500">Temperatura</span>
 
-          <div id="temp-${id}" class="text-xl font-bold text-slate-900 mt-0.5">
+          <div id="temp-${id}" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
             -- °C
           </div>
 
@@ -1250,7 +1271,7 @@ function criarCard(id, sensor) {
 
           <span class="text-xs text-slate-500">Umidade</span>
 
-          <div id="hum-${id}" class="text-xl font-bold text-slate-900 mt-0.5">
+          <div id="hum-${id}" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
             -- %
           </div>
 
@@ -1294,12 +1315,12 @@ function criarCard(id, sensor) {
       <div class="grid grid-cols-2 gap-2 mt-3">
 
         <button type="button" onclick="abrirModalIR('${escapeHtml(id)}')"
-          class="text-center bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-semibold rounded-xl py-2.5 text-xs sm:text-sm transition">
+          class="text-center bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-semibold rounded-xl py-2.5 text-xs sm:text-sm transition min-h-[42px]">
           ❄️ A/C &amp; IR
         </button>
 
         <a href="historico.html?id=${encodeURIComponent(id)}"
-          class="block text-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl py-2.5 text-xs sm:text-sm transition">
+          class="flex items-center justify-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl py-2.5 text-xs sm:text-sm transition min-h-[42px]">
           Histórico
         </a>
 
@@ -2000,8 +2021,8 @@ function excluir(id) {
 
 <!-- RODAPÉ NEWENERGY -->
 
-<footer class="bg-white border-t border-slate-200/80 mt-10">
-  <div class="max-w-7xl mx-auto px-6 py-6 text-center">
+<footer class="bg-white border-t border-slate-200/80 mt-8 sm:mt-10">
+  <div class="max-w-7xl mx-auto px-5 py-6 text-center">
 
     <p class="text-sm font-bold text-slate-800">
       NEWENERGY SOLUÇÕES
@@ -2020,14 +2041,14 @@ function excluir(id) {
       <a href="https://www.instagram.com/newenergy.solucoes/"
          target="_blank"
          rel="noopener noreferrer"
-         class="text-blue-600 hover:text-blue-800 text-xs sm:text-sm font-semibold transition">
+         class="text-blue-600 hover:text-blue-800 text-xs sm:text-sm font-semibold transition py-1">
         📷 @newenergy.solucoes
       </a>
 
       <a href="https://wa.me/5582987064292"
          target="_blank"
          rel="noopener noreferrer"
-         class="text-emerald-600 hover:text-emerald-700 text-xs sm:text-sm font-semibold transition">
+         class="text-emerald-600 hover:text-emerald-700 text-xs sm:text-sm font-semibold transition py-1">
         💬 (82) 98706-4292
       </a>
 
