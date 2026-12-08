@@ -24,7 +24,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 11px 13px;
-      font-size: 0.9375rem; /* Evita auto-zoom no iOS */
+      font-size: 0.9375rem;
       line-height: 1.35;
       color: #1e293b;
       outline: none;
@@ -332,7 +332,7 @@
 
       </div>
 
-      <!-- SELETOR DE MARCA E ESTADO -->
+      <!-- SELETOR DE MARCA E ESTADO + AJUSTE LOCAL SEM IR -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
         <div>
@@ -355,15 +355,56 @@
         </div>
 
         <div>
-          <label class="text-xs font-medium text-slate-600 block mb-1">
-            Estado Atual
-          </label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-600">
+              Estado no Painel
+            </label>
+            <button type="button" onclick="alternarAjusteLocalPainel()"
+              class="text-[11px] text-slate-600 hover:text-slate-900 font-semibold">
+              ✎ Ajustar tela (sem IR)
+            </button>
+          </div>
           <div id="resumoEstadoAC" class="campo bg-slate-50/70 text-slate-600 font-medium flex items-center justify-between">
             <span id="textoEstadoAC">--</span>
             <span id="contadorGravadosIR" class="text-[11px] text-slate-400">0 gravados</span>
           </div>
         </div>
 
+      </div>
+
+      <!-- PAINEL RÁPIDO PARA ALINHAR ESTADO NA TELA SEM ENVIAR IR -->
+      <div id="boxAjusteLocal" class="hidden bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-900">
+            Sincronizar apenas a tela (não dispara IR)
+          </span>
+          <button type="button" onclick="alternarAjusteLocalPainel()" class="text-xs text-amber-800 font-bold px-1.5">
+            ✕
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="ajustarEstadoLocal('ON')"
+            class="bg-white hover:bg-emerald-50 border border-slate-200 text-slate-800 font-semibold py-2 rounded-lg text-xs transition">
+            Marcar Ligado
+          </button>
+          <button type="button" onclick="ajustarEstadoLocal('OFF')"
+            class="bg-white hover:bg-rose-50 border border-slate-200 text-slate-800 font-semibold py-2 rounded-lg text-xs transition">
+            Marcar Desligado
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="ajustarTempLocal(-1)"
+            class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-xs">
+            − 1°C tela
+          </button>
+          <span class="text-xs text-slate-600 font-medium">
+            Alinhar temp. alvo sem enviar sinal
+          </span>
+          <button type="button" onclick="ajustarTempLocal(1)"
+            class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded-lg text-xs">
+            + 1°C tela
+          </button>
+        </div>
       </div>
 
       <!-- BOTÕES PRINCIPAIS: LIGAR / DESLIGAR -->
@@ -465,6 +506,12 @@
         </div>
 
       </div>
+
+      <!-- BOTÃO PARA ENVIAR TODA A CONFIGURAÇÃO ATUAL DE UMA VEZ -->
+      <button type="button" onclick="aplicarConfiguracaoCompletaAC()"
+        class="btn-ir-acao w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+        <span>📤 Aplicar Estado Atual</span>
+      </button>
 
       <!-- RESUMO DE FUNÇÕES IR MEMORIZADAS -->
       <div class="pt-2 border-t border-slate-100">
@@ -865,6 +912,36 @@ async function solicitarPermissaoPush() {
    CONTROLE A/C MULTIMARCAS & GRAVAÇÃO DIRETA POR BOTÃO
 ===================================================== */
 
+function atualizarResumoEstadoPainel() {
+  const estadoLegivel = acPowerAtual === "ON" ? "Ligado" : "Desligado";
+  document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
+  document.getElementById("textoEstadoAC").textContent = `${estadoLegivel} • ${acTempAtual}°C`;
+}
+
+function alternarAjusteLocalPainel() {
+  document.getElementById("boxAjusteLocal").classList.toggle("hidden");
+}
+
+function ajustarEstadoLocal(novoEstado) {
+  if (!sensorIRAtual) return;
+  acPowerAtual = novoEstado === "ON" ? "ON" : "OFF";
+  atualizarResumoEstadoPainel();
+  db.ref(`central_sensores/${sensorIRAtual}/ac_controle`).update({
+    power: acPowerAtual,
+    atualizado_em: Math.floor(Date.now() / 1000)
+  }).catch(err => console.warn(err));
+}
+
+function ajustarTempLocal(delta) {
+  if (!sensorIRAtual) return;
+  acTempAtual = Math.min(30, Math.max(16, acTempAtual + Number(delta || 0)));
+  atualizarResumoEstadoPainel();
+  db.ref(`central_sensores/${sensorIRAtual}/ac_controle`).update({
+    temperatura: acTempAtual,
+    atualizado_em: Math.floor(Date.now() / 1000)
+  }).catch(err => console.warn(err));
+}
+
 function atualizarVisualModoGravarIR() {
   const btn = document.getElementById("btnToggleGravarIR");
   const badge = document.getElementById("badgeModoInteracao");
@@ -943,6 +1020,7 @@ function abrirModalIR(id) {
   sensorIRAtual = id;
   modoGravarIrAtivo = false;
   botoesIRGravados = {};
+  document.getElementById("boxAjusteLocal").classList.add("hidden");
   atualizarVisualModoGravarIR();
   atualizarTagsBotoesGravados();
 
@@ -955,8 +1033,7 @@ function abrirModalIR(id) {
 
   acTempAtual = 23;
   acPowerAtual = "OFF";
-  document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
-  document.getElementById("textoEstadoAC").textContent = `Desligado • ${acTempAtual}°C`;
+  atualizarResumoEstadoPainel();
 
   document.getElementById("modalIR").classList.remove("hidden");
 
@@ -980,11 +1057,8 @@ function abrirModalIR(id) {
     if (ac.power) acPowerAtual = ac.power;
     if (Number.isFinite(Number(ac.temperatura))) {
       acTempAtual = Math.min(30, Math.max(16, Number(ac.temperatura)));
-      document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
     }
-
-    const estadoLegivel = acPowerAtual === "ON" ? "Ligado" : "Desligado";
-    document.getElementById("textoEstadoAC").textContent = `${estadoLegivel} • ${acTempAtual}°C`;
+    atualizarResumoEstadoPainel();
 
     const ir = dados.ir_aprendizado || {};
     const statusCap = document.getElementById("statusCapturaIR");
@@ -1088,7 +1162,7 @@ function executarComandoNoBotao(chaveBotao) {
   }
 
   acPowerAtual = novoPower;
-  document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
+  atualizarResumoEstadoPainel();
 
   const gravado = botoesIRGravados[chaveBotao];
   const temCodigoGravado = Boolean(gravado && gravado.codigo);
@@ -1112,6 +1186,51 @@ function executarComandoNoBotao(chaveBotao) {
     .catch(erro => {
       console.error("Erro ao enviar comando A/C:", erro);
       alert("Erro ao enviar comando para o Firebase.");
+    });
+}
+
+function aplicarConfiguracaoCompletaAC() {
+  if (!sensorIRAtual) return;
+
+  const modo = document.getElementById("acModo").value;
+  const fan = document.getElementById("acFan").value;
+  const swing = document.getElementById("acSwing").value;
+
+  const chaveModo = `mode_${modo}`;
+  const chaveFan = `fan_${fan}`;
+  const chavePower = acPowerAtual === "ON" ? "power_on" : "power_off";
+
+  const codigosBotoes = {};
+  [chavePower, chaveModo, chaveFan, "swing"].forEach(k => {
+    if (botoesIRGravados[k] && botoesIRGravados[k].codigo) {
+      codigosBotoes[k] = {
+        codigo: botoesIRGravados[k].codigo,
+        protocolo: botoesIRGravados[k].protocolo || "RAW"
+      };
+    }
+  });
+
+  const pacoteCompleto = {
+    marca: document.getElementById("acMarca").value,
+    modo,
+    temperatura: acTempAtual,
+    fan,
+    swing,
+    power: acPowerAtual,
+    acao: "APPLY_ALL",
+    aplicar_tudo: true,
+    botoes_ir: codigosBotoes,
+    comando_id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    atualizado_em: Math.floor(Date.now() / 1000)
+  };
+
+  db.ref(`central_sensores/${sensorIRAtual}/ac_controle`).set(pacoteCompleto)
+    .then(() => {
+      alert("Configuração atual enviada ao ESP32 para aplicação completa.");
+    })
+    .catch(erro => {
+      console.error("Erro ao aplicar configuração completa:", erro);
+      alert("Erro ao enviar configuração completa para o Firebase.");
     });
 }
 
