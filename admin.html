@@ -20,45 +20,56 @@
       border-radius: 10px;
       padding: 10px 12px;
       font-size: .875rem;
+      color: #1e293b;
       outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
     }
 
     .campo:focus {
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 2px #bfdbfe;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+      background: #ffffff;
+    }
+
+    .btn-ir-acao {
+      transition: transform .08s ease, background-color .15s ease, border-color .15s ease;
+    }
+
+    .btn-ir-acao:active {
+      transform: scale(.98);
     }
   </style>
 </head>
 
-<body class="bg-slate-50 font-sans min-h-screen">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
 
-<header class="bg-white border-b p-5 shadow-sm">
-  <div class="max-w-7xl mx-auto flex flex-wrap gap-3 justify-between items-center">
+<header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-5 py-4 flex flex-wrap gap-3 justify-between items-center">
 
     <div id="logoAdmin" class="cursor-pointer select-none"
          title="Clique 5 vezes para opções administrativas">
-      <h1 class="text-2xl font-bold text-slate-800">CENTRAL NEWENERGY</h1>
-      <p class="text-sm text-blue-600">Monitoramento Geral</p>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">CENTRAL NEWENERGY</h1>
+      <p class="text-xs sm:text-sm text-blue-600 font-medium">Monitoramento Geral</p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-2.5">
 
-      <span id="status" class="text-sm text-slate-500">
+      <span id="status" class="text-xs sm:text-sm text-slate-500 mr-1">
         ● Verificando autenticação...
       </span>
 
       <button onclick="solicitarPermissaoPush()" id="btnPush"
-        class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-2 rounded-xl text-xs">
-        🔔 Ativar Alertas Push
+        class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold px-3 py-2 rounded-xl text-xs transition">
+        🔔 Alertas Push
       </button>
 
       <button id="btnNovoSensor" onclick="abrirModal()"
-        class="hidden bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-sm">
+        class="hidden bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
         + Novo Sensor
       </button>
 
       <button onclick="fazerLogout()"
-        class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs">
+        class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-xl text-xs transition">
         Sair
       </button>
 
@@ -66,29 +77,28 @@
   </div>
 </header>
 
-<main class="max-w-7xl mx-auto p-6">
-  <div id="sensores" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+<main class="max-w-7xl w-full mx-auto px-5 py-6 flex-1">
+  <div id="sensores" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 </main>
 
 <!-- MODAL DO SENSOR -->
 
-<div id="modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 overflow-y-auto">
+<div id="modal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4 z-50 overflow-y-auto">
 
-  <div class="bg-white rounded-2xl p-6 w-full max-w-lg my-8 max-h-[90vh] overflow-y-auto">
+  <div class="bg-white rounded-2xl p-6 w-full max-w-lg my-8 max-h-[90vh] overflow-y-auto border border-slate-200 shadow-xl">
 
-    <div class="flex justify-between items-center mb-5 border-b pb-3">
+    <div class="flex justify-between items-center mb-5 border-b border-slate-100 pb-3">
 
       <div>
-        <h2 id="titulo" class="text-lg font-bold text-slate-800">
+        <h2 id="titulo" class="text-lg font-bold text-slate-900">
           Novo Sensor
         </h2>
-
         <p class="text-xs text-slate-500">
           Configurações Gerais e Serviços
         </p>
       </div>
 
-      <button onclick="fecharModal()" class="text-slate-400 font-bold">
+      <button onclick="fecharModal()" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">
         ✕
       </button>
 
@@ -97,7 +107,7 @@
     <form id="formSensor" onsubmit="salvar(event)" class="space-y-4">
 
       <div class="space-y-2">
-        <span class="text-xs font-bold text-blue-600 uppercase">
+        <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
           Informações Principais
         </span>
 
@@ -106,37 +116,37 @@
         <input id="cliente" required placeholder="Nome do Cliente" class="campo">
       </div>
 
-      <div class="space-y-2 pt-2 border-t">
+      <div class="space-y-2 pt-3 border-t border-slate-100">
 
-        <span class="text-xs font-bold text-amber-600 uppercase">
+        <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
           Limites de Alerta
         </span>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Temperatura mínima (°C)
             </label>
             <input id="tempMin" type="number" step="0.1" placeholder="2.0" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Temperatura máxima (°C)
             </label>
             <input id="tempMax" type="number" step="0.1" placeholder="8.0" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Umidade mínima (%)
             </label>
             <input id="humMin" type="number" step="0.1" placeholder="30" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Umidade máxima (%)
             </label>
             <input id="humMax" type="number" step="0.1" placeholder="70" class="campo">
@@ -144,7 +154,7 @@
 
         </div>
 
-        <label class="text-xs font-bold text-slate-500">
+        <label class="text-xs font-medium text-slate-600 block pt-1">
           E-mails para alertas
         </label>
 
@@ -155,30 +165,29 @@
           class="campo"
         >
 
-        <p class="text-xs text-slate-400">
-          Informe um ou mais e-mails separados por ponto e vírgula (;).
-          O ESP32 utilizará essa lista para enviar os alertas.
+        <p class="text-[11px] text-slate-400">
+          Separe múltiplos e-mails por ponto e vírgula (;).
         </p>
 
       </div>
 
-      <div class="space-y-2 pt-2 border-t">
+      <div class="space-y-2 pt-3 border-t border-slate-100">
 
-        <span class="text-xs font-bold text-slate-600 uppercase">
+        <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
           Parâmetros Operacionais
         </span>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Leitura (segundos)
             </label>
             <input id="freqRegistro" type="number" min="1" value="60" required class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Intervalo de alerta (minutos)
             </label>
             <input id="intervaloAlerta" type="number" min="1" value="15" class="campo">
@@ -187,23 +196,23 @@
         </div>
       </div>
 
-      <div class="space-y-2 pt-2 border-t">
+      <div class="space-y-2 pt-3 border-t border-slate-100">
 
-        <span class="text-xs font-bold text-emerald-600 uppercase">
+        <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
           Calibração
         </span>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Offset de temperatura
             </label>
             <input id="offsetTemp" type="number" step="0.1" value="0" class="campo">
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-500">
+            <label class="text-xs font-medium text-slate-600">
               Offset de umidade
             </label>
             <input id="offsetHum" type="number" step="0.1" value="0" class="campo">
@@ -211,44 +220,40 @@
 
         </div>
 
-        <p class="text-xs text-slate-400">
-          Os offsets só serão aplicados às medições se o código do ESP32 os utilizar.
-        </p>
-
       </div>
 
-      <div class="space-y-2 pt-2 border-t">
+      <div class="space-y-2 pt-3 border-t border-slate-100">
 
-        <span class="text-xs font-bold text-slate-400 uppercase">
+        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
           Mapeamento Firebase
         </span>
 
-        <label class="text-xs font-bold text-slate-500">
+        <label class="text-xs font-medium text-slate-600">
           Rota temperatura
         </label>
         <input id="rotaTemp" required class="campo" placeholder="sensores/SENSOR_01/temp">
 
-        <label class="text-xs font-bold text-slate-500">
+        <label class="text-xs font-medium text-slate-600">
           Rota umidade
         </label>
         <input id="rotaHum" required class="campo" placeholder="sensores/SENSOR_01/hum">
 
-        <label class="text-xs font-bold text-slate-500">
+        <label class="text-xs font-medium text-slate-600">
           Rota último contato
         </label>
         <input id="rotaLastSeen" required class="campo" placeholder="sensores/SENSOR_01/last_seen">
 
       </div>
 
-      <div class="flex gap-2 pt-3 border-t">
+      <div class="flex gap-2.5 pt-4 border-t border-slate-100">
 
         <button type="button" onclick="fecharModal()"
-          class="w-1/3 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl">
+          class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-sm transition">
           Cancelar
         </button>
 
         <button id="salvarBtn" type="submit"
-          class="w-2/3 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl">
+          class="w-2/3 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
           Salvar Configurações
         </button>
 
@@ -258,228 +263,208 @@
   </div>
 </div>
 
-<!-- MODAL CONTROLE A/C MULTIMARCAS & GRAVAÇÃO IR (ESP32) -->
+<!-- MODAL CONTROLE A/C MULTIMARCAS & GRAVAÇÃO DIRETA POR BOTÃO (ESP32) -->
 
-<div id="modalIR" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50 overflow-y-auto">
+<div id="modalIR" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4 z-50 overflow-y-auto">
 
-  <div class="bg-white rounded-2xl p-6 w-full max-w-2xl my-8 max-h-[92vh] overflow-y-auto border border-slate-200 shadow-xl">
+  <div class="bg-white rounded-2xl p-6 w-full max-w-xl my-8 max-h-[92vh] overflow-y-auto border border-slate-200 shadow-xl">
 
-    <div class="flex justify-between items-start mb-4 border-b pb-3">
+    <div class="flex justify-between items-start pb-3 border-b border-slate-100">
 
       <div>
-        <span class="text-xs font-bold uppercase tracking-wide text-cyan-600">
-          Controle Infravermelho &amp; Aprendizado ESP32
-        </span>
-        <h2 id="tituloIR" class="text-lg font-bold text-slate-800">
-          Ar-Condicionado Multimarcas
+        <h2 id="tituloIR" class="text-lg font-bold text-slate-900">
+          Controle de Ar-Condicionado
         </h2>
-        <p id="subtituloIR" class="text-xs text-slate-500">
+        <p id="subtituloIR" class="text-xs text-slate-500 mt-0.5">
           --
         </p>
       </div>
 
-      <button type="button" onclick="fecharModalIR()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">
+      <button type="button" onclick="fecharModalIR()" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">
         ✕
       </button>
 
     </div>
 
-    <div class="space-y-5">
+    <div class="space-y-4 mt-4">
 
-      <!-- SEÇÃO 1: CONTROLE MULTIMARCAS DO AR-CONDICIONADO -->
-      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-4">
+      <!-- BARRA DE MODO: OPERAR VS GRAVAR IR NO PRÓPRIO BOTÃO -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200/90 rounded-xl px-4 py-3">
 
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <span class="text-xs font-bold text-slate-700 uppercase">
-            1. Comandos de Ar-Condicionado (Multimarcas)
-          </span>
-          <span id="badgeEstadoAC" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
-            Estado: --
-          </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="badgeModoInteracao" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+              Modo Comando
+            </span>
+            <span id="statusCapturaIR" class="text-xs text-slate-500 truncate">
+              Clique nos botões para controlar
+            </span>
+          </div>
+          <p id="dicaModoInteracao" class="text-[11px] text-slate-500 mt-1">
+            Toque em qualquer botão para enviar. Ative <strong>Gravar IR</strong> para ensinar o sinal direto no botão clicado.
+          </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-          <div>
-            <label class="text-xs font-bold text-slate-500 block mb-1">
-              Marca do Ar-Condicionado
-            </label>
-            <select id="acMarca" class="campo" onchange="aoMudarMarcaAC()">
-              <option value="DAIKIN">Daikin</option>
-              <option value="LG">LG</option>
-              <option value="SAMSUNG">Samsung</option>
-              <option value="GREE">Gree</option>
-              <option value="MIDEA">Midea</option>
-              <option value="CARRIER">Carrier</option>
-              <option value="FUJITSU">Fujitsu</option>
-              <option value="HITACHI">Hitachi</option>
-              <option value="PANASONIC">Panasonic</option>
-              <option value="TCL">TCL</option>
-              <option value="ELECTROLUX">Electrolux</option>
-              <option value="RAW_CUSTOM">Personalizado / RAW Gravado</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="text-xs font-bold text-slate-500 block mb-1">
-              Modo de Operação
-            </label>
-            <select id="acModo" class="campo">
-              <option value="cool">❄️ Refrigerar (Cool)</option>
-              <option value="heat">🔥 Aquecer (Heat)</option>
-              <option value="auto">🔄 Automático (Auto)</option>
-              <option value="dry">💧 Desumidificar (Dry)</option>
-              <option value="fan">🌀 Ventilar (Fan)</option>
-            </select>
-          </div>
-
-        </div>
-
-        <!-- Temperatura + Liga/Desliga -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
-
-          <div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between">
-            <button type="button" onclick="ajustarTempAC(-1)"
-              class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
-              −
-            </button>
-            <div class="text-center">
-              <span class="text-[11px] text-slate-400 block">Temperatura</span>
-              <strong id="acTempDisplay" class="text-xl text-slate-800">23°C</strong>
-            </div>
-            <button type="button" onclick="ajustarTempAC(1)"
-              class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
-              +
-            </button>
-          </div>
-
-          <button type="button" onclick="enviarComandoRapidoAC('ON')"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm">
-            ⚡ LIGAR (ON)
-          </button>
-
-          <button type="button" onclick="enviarComandoRapidoAC('OFF')"
-            class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm">
-            ⏻ DESLIGAR (OFF)
-          </button>
-
-        </div>
-
-        <!-- Ventilação, Swing e Funções Extras -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-
-          <div>
-            <label class="text-xs font-bold text-slate-500 block mb-1">
-              Velocidade do Ventilador
-            </label>
-            <select id="acFan" class="campo">
-              <option value="auto">Automática</option>
-              <option value="low">Baixa (Low)</option>
-              <option value="mid">Média (Mid)</option>
-              <option value="high">Alta (High)</option>
-              <option value="turbo">Turbo / Quiet</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="text-xs font-bold text-slate-500 block mb-1">
-              Aletas / Swing
-            </label>
-            <select id="acSwing" class="campo">
-              <option value="off">Fixo</option>
-              <option value="vertical">Oscilar Vertical</option>
-              <option value="horizontal">Oscilar Horizontal</option>
-              <option value="both">Oscilar Ambos</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="text-xs font-bold text-slate-500 block mb-1">
-              Função Adicional
-            </label>
-            <select id="acExtra" class="campo">
-              <option value="none">Nenhuma</option>
-              <option value="sleep">Modo Sleep / Noturno</option>
-              <option value="eco">Modo Eco / Economia</option>
-              <option value="swing_toggle">Alternar Swing (Toggle)</option>
-            </select>
-          </div>
-
-        </div>
-
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" onclick="enviarConfiguracaoCompletaAC()"
-            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl text-sm">
-            📤 Enviar Estado Completo para ESP32
-          </button>
-          <button type="button" onclick="enviarComandoRapidoAC('SWING')"
-            class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-xl text-xs">
-            ↕️ Swing
-          </button>
-        </div>
+        <button id="btnToggleGravarIR" type="button" onclick="alternarModoGravarIR()"
+          class="shrink-0 bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+          ⏺ Gravar IR: OFF
+        </button>
 
       </div>
 
-      <!-- SEÇÃO 2: GRAVAÇÃO / APRENDIZADO DE CÓDIGOS IR NO ESP32 -->
-      <div class="bg-amber-50/60 rounded-xl p-4 border border-amber-200 space-y-3">
+      <!-- SELETOR DE MARCA (OPCIONAL / FALLBACK MULTIMARCAS) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <span class="text-xs font-bold text-amber-800 uppercase">
-            2. Gravar / Memorizar Código IR via ESP32
-          </span>
-          <span id="statusCapturaIR" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-            Aguardando ação
-          </span>
+        <div>
+          <label class="text-xs font-medium text-slate-600 block mb-1">
+            Marca / Protocolo (opcional se usar IR gravado)
+          </label>
+          <select id="acMarca" class="campo" onchange="salvarPreferenciaMarcaAC()">
+            <option value="GRAVADO_IR">Priorizar Código IR Gravado</option>
+            <option value="DAIKIN">Daikin</option>
+            <option value="LG">LG</option>
+            <option value="SAMSUNG">Samsung</option>
+            <option value="GREE">Gree</option>
+            <option value="MIDEA">Midea</option>
+            <option value="CARRIER">Carrier</option>
+            <option value="FUJITSU">Fujitsu</option>
+            <option value="HITACHI">Hitachi</option>
+            <option value="PANASONIC">Panasonic</option>
+            <option value="TCL">TCL</option>
+            <option value="ELECTROLUX">Electrolux</option>
+          </select>
         </div>
 
-        <p class="text-xs text-slate-600">
-          Dê um nome ao botão (ex.: <strong>ligar_22c</strong>, <strong>desligar</strong>, <strong>turbo</strong>), clique em <strong>Solicitar Gravação no ESP32</strong> e aponte o controle remoto original para o receptor IR do sensor.
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="nomeComandoIR" type="text" placeholder="Nome do comando (ex: ligar_22c)" class="campo sm:col-span-2">
-          <button type="button" onclick="solicitarGravacaoIR()"
-            class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
-            📡 Gravar no ESP32
-          </button>
-        </div>
-
-        <!-- Captura manual / recebida do ESP32 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div>
-            <label class="text-[11px] font-bold text-slate-500 block mb-1">Protocolo IR</label>
-            <input id="irProtocolo" type="text" placeholder="RAW / NEC / LG / DAIKIN" class="campo">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="text-[11px] font-bold text-slate-500 block mb-1">
-              Código / Pulses RAW (ex.: 9000,4500,560,1690... ou HEX)
-            </label>
-            <input id="irCodigoRaw" type="text" placeholder="Cole ou aguarde o ESP32 preencher o código IR" class="campo">
-          </div>
-        </div>
-
-        <div class="flex justify-end">
-          <button type="button" onclick="salvarCodigoIRManual()"
-            class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-4 rounded-xl text-xs">
-            💾 Salvar na Memória do Sensor
-          </button>
-        </div>
-
-        <!-- Lista de comandos IR memorizados -->
-        <div class="pt-2 border-t border-amber-200/80">
-          <span class="text-xs font-bold text-slate-700 block mb-2">
-            Comandos IR Memorizados neste Sensor
-          </span>
-          <div id="listaComandosIR" class="space-y-2 max-h-44 overflow-y-auto">
-            <p class="text-xs text-slate-400">Nenhum comando IR gravado ainda.</p>
+        <div>
+          <label class="text-xs font-medium text-slate-600 block mb-1">
+            Estado Atual
+          </label>
+          <div id="resumoEstadoAC" class="campo bg-slate-50/70 text-slate-600 font-medium flex items-center justify-between">
+            <span id="textoEstadoAC">--</span>
+            <span id="contadorGravadosIR" class="text-[11px] text-slate-400">0 gravados</span>
           </div>
         </div>
 
       </div>
 
-      <div class="flex justify-end pt-2 border-t">
+      <!-- BOTÕES PRINCIPAIS: LIGAR / DESLIGAR / TEMPERATURA (+ / -) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+        <button id="btnAcOn" type="button" onclick="acaoBotaoIR('power_on')"
+          class="btn-ir-acao flex items-center justify-between bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900 font-semibold px-4 py-3.5 rounded-xl text-sm">
+          <span>⚡ Ligar</span>
+          <span id="tag-power_on" class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-slate-500 border border-slate-200/70">Padrão</span>
+        </button>
+
+        <button id="btnAcOff" type="button" onclick="acaoBotaoIR('power_off')"
+          class="btn-ir-acao flex items-center justify-between bg-rose-50 hover:bg-rose-100/80 border border-rose-200 text-rose-900 font-semibold px-4 py-3.5 rounded-xl text-sm">
+          <span>⏻ Desligar</span>
+          <span id="tag-power_off" class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-slate-500 border border-slate-200/70">Padrão</span>
+        </button>
+
+      </div>
+
+      <!-- CONTROLE DE TEMPERATURA COM GRAVAÇÃO DIRETA NO + E NO - -->
+      <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5">
+
+        <div class="flex items-center justify-between gap-3">
+
+          <button id="btnTempMenos" type="button" onclick="acaoBotaoIR('temp_down')"
+            class="btn-ir-acao flex-1 flex items-center justify-between bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3.5 py-3 rounded-xl text-sm">
+            <span>− Temp</span>
+            <span id="tag-temp_down" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Padrão</span>
+          </button>
+
+          <div class="px-3 text-center">
+            <span class="text-[11px] text-slate-400 block">Alvo</span>
+            <strong id="acTempDisplay" class="text-2xl font-bold text-slate-900">23°C</strong>
+          </div>
+
+          <button id="btnTempMais" type="button" onclick="acaoBotaoIR('temp_up')"
+            class="btn-ir-acao flex-1 flex items-center justify-between bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold px-3.5 py-3 rounded-xl text-sm">
+            <span>+ Temp</span>
+            <span id="tag-temp_up" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Padrão</span>
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- MODO, VENTILADOR E OSCILAÇÃO (TAMBÉM GRAVÁVEIS POR BOTÃO) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-600">Modo</label>
+            <button type="button" onclick="acaoBotaoIR('mode_' + document.getElementById('acModo').value)"
+              class="text-[11px] text-blue-600 hover:underline font-medium">
+              <span id="tag-mode_cool" class="hidden"></span>
+              Exec / Gravar
+            </button>
+          </div>
+          <select id="acModo" class="campo" onchange="aoAlterarSelecaoAC('modo')">
+            <option value="cool">Refrigerar</option>
+            <option value="heat">Aquecer</option>
+            <option value="auto">Automático</option>
+            <option value="dry">Desumidificar</option>
+            <option value="fan">Ventilar</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-600">Ventilador</label>
+            <button type="button" onclick="acaoBotaoIR('fan_' + document.getElementById('acFan').value)"
+              class="text-[11px] text-blue-600 hover:underline font-medium">
+              Exec / Gravar
+            </button>
+          </div>
+          <select id="acFan" class="campo" onchange="aoAlterarSelecaoAC('fan')">
+            <option value="auto">Automática</option>
+            <option value="low">Baixa</option>
+            <option value="mid">Média</option>
+            <option value="high">Alta</option>
+            <option value="turbo">Turbo</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-600">Aletas</label>
+            <button type="button" onclick="acaoBotaoIR('swing')"
+              class="text-[11px] text-blue-600 hover:underline font-medium">
+              <span id="tag-swing" class="hidden"></span>
+              Swing IR
+            </button>
+          </div>
+          <select id="acSwing" class="campo" onchange="aoAlterarSelecaoAC('swing')">
+            <option value="off">Fixo</option>
+            <option value="vertical">Oscilar Vertical</option>
+            <option value="horizontal">Oscilar Horizontal</option>
+            <option value="both">Oscilar Ambos</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- RESUMO DISCRETO DE FUNÇÕES IR MEMORIZADAS -->
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-600">
+            Funções IR Memorizadas
+          </span>
+          <span class="text-[11px] text-slate-400">
+            Salvas automaticamente pelo ESP32
+          </span>
+        </div>
+        <div id="listaComandosIR" class="flex flex-wrap gap-1.5">
+          <span class="text-xs text-slate-400">Nenhuma função IR gravada ainda.</span>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-3 border-t border-slate-100">
         <button type="button" onclick="fecharModalIR()"
-          class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-5 rounded-xl text-sm">
+          class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs transition">
           Fechar
         </button>
       </div>
@@ -525,6 +510,9 @@ let carregamentoIniciado = false;
 
 let sensorIRAtual = null;
 let acTempAtual = 23;
+let acPowerAtual = "OFF";
+let modoGravarIrAtivo = false;
+let botoesIRGravados = {};
 let listenerIRAtivo = null;
 
 const dadosSensores = {};
@@ -533,6 +521,24 @@ const ultimoContatoSensor = {};
 
 const TEMPO_LIMITE_OFFLINE = 70;
 const INTERVALO_VERIFICACAO_ONLINE = 1000;
+
+const ROTULOS_BOTOES_IR = {
+  power_on: "Ligar",
+  power_off: "Desligar",
+  temp_up: "+ Temp",
+  temp_down: "− Temp",
+  swing: "Swing",
+  mode_cool: "Modo Refrigerar",
+  mode_heat: "Modo Aquecer",
+  mode_auto: "Modo Automático",
+  mode_dry: "Modo Desumidificar",
+  mode_fan: "Modo Ventilar",
+  fan_auto: "Ventilador Auto",
+  fan_low: "Ventilador Baixa",
+  fan_mid: "Ventilador Média",
+  fan_high: "Ventilador Alta",
+  fan_turbo: "Ventilador Turbo"
+};
 
 
 /* =====================================================
@@ -566,15 +572,6 @@ function formatarIdSensor(valor) {
   return resultado
     ? `SENSOR_${resultado[1].padStart(2, "0")}`
     : texto;
-}
-
-function sanitizarChaveComando(nome) {
-  return String(nome || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 40);
 }
 
 
@@ -825,10 +822,10 @@ async function solicitarPermissaoPush() {
 
     const botao = document.getElementById("btnPush");
 
-    botao.textContent = "🔔 Notificações Ativas";
+    botao.textContent = "🔔 Alertas Ativos";
 
     botao.className =
-      "bg-emerald-600 text-white font-bold px-3 py-2 rounded-xl text-xs";
+      "bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-2 rounded-xl text-xs transition";
 
   } else {
 
@@ -840,8 +837,76 @@ async function solicitarPermissaoPush() {
 
 
 /* =====================================================
-   CONTROLE A/C MULTIMARCAS & APRENDIZADO IR (ESP32)
+   CONTROLE A/C MULTIMARCAS & GRAVAÇÃO DIRETA POR BOTÃO
 ===================================================== */
+
+function atualizarVisualModoGravarIR() {
+  const btn = document.getElementById("btnToggleGravarIR");
+  const badge = document.getElementById("badgeModoInteracao");
+  const dica = document.getElementById("dicaModoInteracao");
+
+  if (modoGravarIrAtivo) {
+    btn.textContent = "⏹ Gravando IR: ON";
+    btn.className = "shrink-0 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 font-semibold px-3.5 py-2 rounded-xl text-xs transition";
+
+    badge.textContent = "Modo Gravar IR";
+    badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+
+    dica.innerHTML = "Clique no botão que deseja ensinar (ex.: <strong>Ligar</strong>, <strong>Desligar</strong>, <strong>+ Temp</strong> ou <strong>− Temp</strong>) e aponte o controle remoto para o ESP32.";
+  } else {
+    btn.textContent = "⏺ Gravar IR: OFF";
+    btn.className = "shrink-0 bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold px-3.5 py-2 rounded-xl text-xs transition";
+
+    badge.textContent = "Modo Comando";
+    badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700";
+
+    dica.innerHTML = "Toque em qualquer botão para enviar. Ative <strong>Gravar IR</strong> para ensinar o sinal direto no botão clicado.";
+  }
+}
+
+function alternarModoGravarIR() {
+  modoGravarIrAtivo = !modoGravarIrAtivo;
+  atualizarVisualModoGravarIR();
+}
+
+function atualizarTagsBotoesGravados() {
+  const keysPrincipais = ["power_on", "power_off", "temp_up", "temp_down", "swing"];
+  keysPrincipais.forEach(chave => {
+    const tag = document.getElementById(`tag-${chave}`);
+    if (!tag) return;
+    const gravado = Boolean(botoesIRGravados[chave] && botoesIRGravados[chave].codigo);
+    tag.textContent = gravado ? "IR Gravado" : "Padrão";
+    tag.className = gravado
+      ? "text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800"
+      : "text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/80 text-slate-500 border border-slate-200/70";
+  });
+
+  const total = Object.keys(botoesIRGravados).filter(k => botoesIRGravados[k] && botoesIRGravados[k].codigo).length;
+  document.getElementById("contadorGravadosIR").textContent =
+    `${total} ${total === 1 ? "gravado" : "gravados"}`;
+
+  const listaEl = document.getElementById("listaComandosIR");
+  const gravadosLista = Object.keys(botoesIRGravados).filter(k => botoesIRGravados[k] && botoesIRGravados[k].codigo);
+
+  if (!gravadosLista.length) {
+    listaEl.innerHTML = `<span class="text-xs text-slate-400">Nenhuma função IR gravada ainda.</span>`;
+    return;
+  }
+
+  listaEl.innerHTML = gravadosLista.map(chave => {
+    const rotulo = escapeHtml(ROTULOS_BOTOES_IR[chave] || chave);
+    return `
+      <span class="inline-flex items-center gap-1.5 bg-cyan-50 text-cyan-800 border border-cyan-200/80 text-xs font-medium px-2.5 py-1 rounded-lg">
+        <span>✓ ${rotulo}</span>
+        <button type="button" onclick="excluirBotaoIRGravado('${escapeHtml(chave)}')"
+          title="Remover código IR deste botão"
+          class="text-cyan-700 hover:text-rose-600 font-bold ml-0.5">
+          ×
+        </button>
+      </span>
+    `;
+  }).join("");
+}
 
 function abrirModalIR(id) {
 
@@ -851,18 +916,22 @@ function abrirModalIR(id) {
   }
 
   sensorIRAtual = id;
+  modoGravarIrAtivo = false;
+  botoesIRGravados = {};
+  atualizarVisualModoGravarIR();
+  atualizarTagsBotoesGravados();
+
   const sensor = dadosSensores[id] || {};
 
   document.getElementById("tituloIR").textContent =
-    `A/C & IR — ${sensor.nome || id}`;
+    `${sensor.nome || id}`;
   document.getElementById("subtituloIR").textContent =
-    `Sensor: ${id} • Cliente: ${sensor.clientID || "-"}`;
+    `${id} • Cliente: ${sensor.clientID || "-"}`;
 
   acTempAtual = 23;
+  acPowerAtual = "OFF";
   document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
-  document.getElementById("nomeComandoIR").value = "";
-  document.getElementById("irProtocolo").value = "RAW";
-  document.getElementById("irCodigoRaw").value = "";
+  document.getElementById("textoEstadoAC").textContent = `Desligado • ${acTempAtual}°C`;
 
   document.getElementById("modalIR").classList.remove("hidden");
 
@@ -883,44 +952,36 @@ function abrirModalIR(id) {
     if (ac.modo) document.getElementById("acModo").value = ac.modo;
     if (ac.fan) document.getElementById("acFan").value = ac.fan;
     if (ac.swing) document.getElementById("acSwing").value = ac.swing;
-    if (ac.extra) document.getElementById("acExtra").value = ac.extra;
+    if (ac.power) acPowerAtual = ac.power;
     if (Number.isFinite(Number(ac.temperatura))) {
       acTempAtual = Math.min(30, Math.max(16, Number(ac.temperatura)));
       document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
     }
 
-    const badge = document.getElementById("badgeEstadoAC");
-    const lig = ac.power === "ON" ? "LIGADO" : (ac.power === "OFF" ? "DESLIGADO" : "AGUARDANDO");
-    badge.textContent = `${ac.marca || "A/C"} • ${lig} • ${acTempAtual}°C`;
-    badge.className = ac.power === "ON"
-      ? "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800"
-      : "text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+    const estadoLegivel = acPowerAtual === "ON" ? "Ligado" : "Desligado";
+    document.getElementById("textoEstadoAC").textContent = `${estadoLegivel} • ${acTempAtual}°C`;
 
     const ir = dados.ir_aprendizado || {};
     const statusCap = document.getElementById("statusCapturaIR");
 
     if (ir.captura_solicitada) {
-      statusCap.textContent = "⏳ ESP32 aguardando sinal IR...";
-      statusCap.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900";
-    } else if (ir.ultima_captura && ir.ultima_captura.codigo) {
-      statusCap.textContent = "✅ Sinal IR capturado!";
-      statusCap.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
-      if (!document.getElementById("irCodigoRaw").value.trim()) {
-        document.getElementById("irCodigoRaw").value = ir.ultima_captura.codigo;
-      }
-      if (ir.ultima_captura.protocolo) {
-        document.getElementById("irProtocolo").value = ir.ultima_captura.protocolo;
-      }
+      const alvoRotulo = ROTULOS_BOTOES_IR[ir.nome_alvo] || ir.rotulo_alvo || ir.nome_alvo || "botão";
+      statusCap.textContent = `Aguardando sinal IR para "${alvoRotulo}"...`;
+      statusCap.className = "text-xs font-semibold text-amber-700 truncate";
     } else {
-      statusCap.textContent = "Pronto para gravar";
-      statusCap.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      statusCap.textContent = modoGravarIrAtivo
+        ? "Selecione o botão que deseja gravar"
+        : "Pronto para operar";
+      statusCap.className = "text-xs text-slate-500 truncate";
     }
 
-    renderizarComandosIR(id, ir.comandos || {});
+    botoesIRGravados = ir.botoes || {};
+    atualizarTagsBotoesGravados();
   });
 }
 
 function fecharModalIR() {
+  modoGravarIrAtivo = false;
   document.getElementById("modalIR").classList.add("hidden");
   if (listenerIRAtivo) {
     try { listenerIRAtivo.off(); } catch (e) {}
@@ -929,184 +990,124 @@ function fecharModalIR() {
   sensorIRAtual = null;
 }
 
-function ajustarTempAC(delta) {
-  acTempAtual = Math.min(30, Math.max(16, acTempAtual + delta));
-  document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
+function salvarPreferenciaMarcaAC() {
+  if (!sensorIRAtual) return;
+  const marca = document.getElementById("acMarca").value;
+  db.ref(`central_sensores/${sensorIRAtual}/ac_controle`).update({
+    marca,
+    atualizado_em: Math.floor(Date.now() / 1000)
+  }).catch(err => console.warn(err));
 }
 
-function aoMudarMarcaAC() {
-  const marca = document.getElementById("acMarca").value;
-  if (marca === "RAW_CUSTOM") {
-    document.getElementById("irProtocolo").value = "RAW";
+function aoAlterarSelecaoAC(campo) {
+  if (!sensorIRAtual) return;
+  if (campo === "modo") {
+    const modo = document.getElementById("acModo").value;
+    acaoBotaoIR(`mode_${modo}`);
+  } else if (campo === "fan") {
+    const fan = document.getElementById("acFan").value;
+    acaoBotaoIR(`fan_${fan}`);
+  } else if (campo === "swing") {
+    acaoBotaoIR("swing");
   }
 }
 
-function despacharComandoFirebaseAC(payloadParcial) {
+function acionarGravacaoNoBotao(chaveBotao) {
+  if (!sensorIRAtual) return;
+  const rotulo = ROTULOS_BOTOES_IR[chaveBotao] || chaveBotao;
+
+  db.ref(`central_sensores/${sensorIRAtual}/ir_aprendizado`).update({
+    captura_solicitada: true,
+    nome_alvo: chaveBotao,
+    rotulo_alvo: rotulo,
+    solicitado_em: Math.floor(Date.now() / 1000)
+  }).then(() => {
+    // Sai automaticamente do modo gravar após disparar a escuta no ESP32
+    modoGravarIrAtivo = false;
+    atualizarVisualModoGravarIR();
+    alert(`Gravação solicitada para o botão "${rotulo}". Aponte o controle remoto para o receptor IR do ${sensorIRAtual}.`);
+  }).catch(erro => {
+    console.error("Erro ao solicitar gravação IR:", erro);
+    alert("Erro ao solicitar gravação IR no Firebase.");
+  });
+}
+
+function executarComandoNoBotao(chaveBotao) {
   if (!sensorIRAtual) return;
 
-  const marca = document.getElementById("acMarca").value;
-  const modo = document.getElementById("acModo").value;
-  const fan = document.getElementById("acFan").value;
-  const swing = document.getElementById("acSwing").value;
-  const extra = document.getElementById("acExtra").value;
+  let novoPower = acPowerAtual;
+  let acao = "SET_STATE";
+
+  if (chaveBotao === "power_on") {
+    novoPower = "ON";
+    acao = "POWER_ON";
+  } else if (chaveBotao === "power_off") {
+    novoPower = "OFF";
+    acao = "POWER_OFF";
+  } else if (chaveBotao === "temp_up") {
+    acTempAtual = Math.min(30, acTempAtual + 1);
+    novoPower = "ON";
+    acao = "TEMP_UP";
+  } else if (chaveBotao === "temp_down") {
+    acTempAtual = Math.max(16, acTempAtual - 1);
+    novoPower = "ON";
+    acao = "TEMP_DOWN";
+  } else if (chaveBotao === "swing") {
+    novoPower = "ON";
+    acao = "SWING_TOGGLE";
+  } else if (chaveBotao.startsWith("mode_")) {
+    novoPower = "ON";
+    acao = "SET_MODE";
+  } else if (chaveBotao.startsWith("fan_")) {
+    novoPower = "ON";
+    acao = "SET_FAN";
+  }
+
+  acPowerAtual = novoPower;
+  document.getElementById("acTempDisplay").textContent = `${acTempAtual}°C`;
+
+  const gravado = botoesIRGravados[chaveBotao];
+  const temCodigoGravado = Boolean(gravado && gravado.codigo);
 
   const pacote = {
-    marca,
-    modo,
+    marca: document.getElementById("acMarca").value,
+    modo: document.getElementById("acModo").value,
     temperatura: acTempAtual,
-    fan,
-    swing,
-    extra,
-    power: payloadParcial.power || "ON",
-    acao: payloadParcial.acao || "SET_STATE",
-    comando_ir_nome: payloadParcial.comando_ir_nome || null,
-    codigo_ir: payloadParcial.codigo_ir || null,
-    protocolo_ir: payloadParcial.protocolo_ir || null,
+    fan: document.getElementById("acFan").value,
+    swing: document.getElementById("acSwing").value,
+    power: novoPower,
+    acao,
+    botao_ir: chaveBotao,
+    codigo_ir: temCodigoGravado ? gravado.codigo : null,
+    protocolo_ir: temCodigoGravado ? (gravado.protocolo || "RAW") : null,
     comando_id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     atualizado_em: Math.floor(Date.now() / 1000)
   };
 
   db.ref(`central_sensores/${sensorIRAtual}/ac_controle`).set(pacote)
-    .then(() => {
-      alert(`Comando enviado para ${sensorIRAtual} (${marca} • ${pacote.acao} • ${acTempAtual}°C).`);
-    })
     .catch(erro => {
       console.error("Erro ao enviar comando A/C:", erro);
       alert("Erro ao enviar comando para o Firebase.");
     });
 }
 
-function enviarComandoRapidoAC(tipo) {
-  if (tipo === "ON") {
-    despacharComandoFirebaseAC({ power: "ON", acao: "POWER_ON" });
-  } else if (tipo === "OFF") {
-    despacharComandoFirebaseAC({ power: "OFF", acao: "POWER_OFF" });
-  } else if (tipo === "SWING") {
-    despacharComandoFirebaseAC({ power: "ON", acao: "SWING_TOGGLE", extra: "swing_toggle" });
-  }
-}
-
-function enviarConfiguracaoCompletaAC() {
-  despacharComandoFirebaseAC({
-    power: "ON",
-    acao: "SET_STATE"
-  });
-}
-
-function solicitarGravacaoIR() {
+function acaoBotaoIR(chaveBotao) {
   if (!sensorIRAtual) return;
 
-  const nomeBruto = document.getElementById("nomeComandoIR").value.trim();
-  const chave = sanitizarChaveComando(nomeBruto);
-
-  if (!chave) {
-    alert("Informe um nome válido para o comando IR (ex.: ligar_22c ou desligar).");
-    return;
+  if (modoGravarIrAtivo) {
+    acionarGravacaoNoBotao(chaveBotao);
+  } else {
+    executarComandoNoBotao(chaveBotao);
   }
-
-  db.ref(`central_sensores/${sensorIRAtual}/ir_aprendizado`).update({
-    captura_solicitada: true,
-    nome_alvo: chave,
-    rotulo_alvo: nomeBruto,
-    solicitado_em: Math.floor(Date.now() / 1000)
-  })
-    .then(() => {
-      alert(`Modo de gravação ativado no ${sensorIRAtual} para "${nomeBruto}". Aponte o controle IR para o ESP32.`);
-    })
-    .catch(erro => {
-      console.error("Erro ao solicitar gravação IR:", erro);
-      alert("Erro ao acionar gravação IR no Firebase.");
-    });
 }
 
-function salvarCodigoIRManual() {
-  if (!sensorIRAtual) return;
+function excluirBotaoIRGravado(chaveBotao) {
+  if (!sensorIRAtual || !chaveBotao) return;
+  const rotulo = ROTULOS_BOTOES_IR[chaveBotao] || chaveBotao;
+  if (!confirm(`Remover o código IR gravado no botão "${rotulo}"?`)) return;
 
-  const nomeBruto = document.getElementById("nomeComandoIR").value.trim();
-  const chave = sanitizarChaveComando(nomeBruto);
-  const protocolo = (document.getElementById("irProtocolo").value || "RAW").trim().toUpperCase();
-  const codigo = document.getElementById("irCodigoRaw").value.trim();
-
-  if (!chave || !codigo) {
-    alert("Preencha o nome do comando e o código/pulsos IR.");
-    return;
-  }
-
-  const dadosComando = {
-    nome: nomeBruto,
-    protocolo,
-    codigo,
-    marca: document.getElementById("acMarca").value,
-    salvo_em: Math.floor(Date.now() / 1000)
-  };
-
-  db.ref(`central_sensores/${sensorIRAtual}/ir_aprendizado/comandos/${chave}`).set(dadosComando)
-    .then(() => {
-      db.ref(`central_sensores/${sensorIRAtual}/ir_aprendizado`).update({
-        captura_solicitada: false
-      });
-      alert(`Comando IR "${nomeBruto}" salvo na memória do ${sensorIRAtual}!`);
-    })
-    .catch(erro => {
-      console.error("Erro ao salvar código IR:", erro);
-      alert("Não foi possível salvar o código IR.");
-    });
-}
-
-function dispararComandoIRGravado(chave, cmd) {
-  if (!sensorIRAtual || !cmd) return;
-
-  despacharComandoFirebaseAC({
-    power: chave.includes("off") || chave.includes("deslig") ? "OFF" : "ON",
-    acao: "SEND_IR_RAW",
-    comando_ir_nome: chave,
-    codigo_ir: cmd.codigo,
-    protocolo_ir: cmd.protocolo || "RAW"
-  });
-}
-
-function excluirComandoIRGravado(chave) {
-  if (!sensorIRAtual || !chave) return;
-  if (!confirm(`Remover o comando IR "${chave}" deste sensor?`)) return;
-
-  db.ref(`central_sensores/${sensorIRAtual}/ir_aprendizado/comandos/${chave}`).remove()
-    .catch(erro => console.error("Erro ao remover comando IR:", erro));
-}
-
-function renderizarComandosIR(idSensor, comandosObj) {
-  const container = document.getElementById("listaComandosIR");
-  const chaves = Object.keys(comandosObj || {});
-
-  if (!chaves.length) {
-    container.innerHTML = `<p class="text-xs text-slate-400">Nenhum comando IR gravado em ${escapeHtml(idSensor)}.</p>`;
-    return;
-  }
-
-  container.innerHTML = chaves.map(chave => {
-    const item = comandosObj[chave] || {};
-    const rotulo = escapeHtml(item.nome || chave);
-    const proto = escapeHtml(item.protocolo || "RAW");
-    const preview = escapeHtml(String(item.codigo || "").slice(0, 48));
-
-    return `
-      <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-slate-800 truncate">${rotulo} <span class="text-[10px] font-semibold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded">${proto}</span></p>
-          <p class="text-[11px] text-slate-400 truncate">${preview}${String(item.codigo || "").length > 48 ? "..." : ""}</p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick='dispararComandoIRGravado(${JSON.stringify(chave)}, ${JSON.stringify(item)})'
-            class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-xs">
-            ▶ Enviar
-          </button>
-          <button type="button" onclick='excluirComandoIRGravado(${JSON.stringify(chave)})'
-            class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2 py-1.5 rounded-lg text-xs">
-            ✕
-          </button>
-        </div>
-      </div>
-    `;
-  }).join("");
+  db.ref(`central_sensores/${sensorIRAtual}/ir_aprendizado/botoes/${chaveBotao}`).remove()
+    .catch(erro => console.error("Erro ao remover código IR:", erro));
 }
 
 
@@ -1133,7 +1134,7 @@ function carregarSensores() {
     if (!snapshot.exists()) {
 
       container.innerHTML =
-        '<p class="text-slate-500 col-span-full text-center">Nenhum sensor cadastrado.</p>';
+        '<p class="text-slate-500 col-span-full text-center py-10">Nenhum sensor cadastrado.</p>';
 
       document.getElementById("status").textContent =
         "● Nenhum sensor";
@@ -1185,125 +1186,124 @@ function criarCard(id, sensor) {
   card.id = `card-${id}`;
 
   card.className =
-    "bg-white rounded-2xl border border-slate-200 shadow-sm p-5";
+    "bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 flex flex-col justify-between";
 
   card.innerHTML = `
 
-    <div class="flex justify-between items-start">
+    <div>
 
-      <div>
+      <div class="flex justify-between items-start gap-2">
 
-        <p class="text-xs text-slate-400 font-bold">
-          ${escapeHtml(id)}
-        </p>
+        <div class="min-w-0">
 
-        <h2 class="text-lg font-bold text-slate-800">
-          ${escapeHtml(sensor.nome || "Sensor")}
-        </h2>
+          <p class="text-[11px] text-slate-400 font-bold tracking-wider uppercase">
+            ${escapeHtml(id)}
+          </p>
 
-        <p class="text-xs text-slate-500">
-          Cliente: ${escapeHtml(sensor.clientID || "-")}
-        </p>
+          <h2 class="text-lg font-bold text-slate-900 truncate">
+            ${escapeHtml(sensor.nome || "Sensor")}
+          </h2>
 
-      </div>
+          <p class="text-xs text-slate-500 truncate">
+            Cliente: ${escapeHtml(sensor.clientID || "-")}
+          </p>
 
-      <div class="flex gap-2">
+        </div>
 
-        <button onclick="editar('${escapeHtml(id)}')"
-          class="acao-admin hidden bg-slate-100 px-3 py-1.5 rounded-lg"
-          title="Editar configurações">
-          ✏️
-        </button>
+        <div class="flex gap-1.5 shrink-0">
 
-        <button onclick="excluir('${escapeHtml(id)}')"
-          class="acao-admin hidden bg-slate-100 px-3 py-1.5 rounded-lg"
-          title="Excluir sensor da central">
-          🗑️
-        </button>
+          <button onclick="editar('${escapeHtml(id)}')"
+            class="acao-admin hidden bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg text-xs transition"
+            title="Editar configurações">
+            ✏️
+          </button>
 
-        <button onclick="apagarHistoricoSensor('${escapeHtml(id)}')"
-          class="acao-admin hidden bg-rose-100 text-rose-700 px-3 py-1.5 rounded-lg text-xs font-bold"
-          title="Apagar somente o histórico deste sensor">
-          🧹
-        </button>
+          <button onclick="excluir('${escapeHtml(id)}')"
+            class="acao-admin hidden bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg text-xs transition"
+            title="Excluir sensor da central">
+            🗑️
+          </button>
 
-      </div>
+          <button onclick="apagarHistoricoSensor('${escapeHtml(id)}')"
+            class="acao-admin hidden bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition"
+            title="Apagar somente o histórico deste sensor">
+            🧹
+          </button>
 
-    </div>
-
-    <div class="grid grid-cols-2 gap-3 mt-4">
-
-      <div id="box-temp-${id}" class="bg-slate-50 rounded-xl p-3 text-center border">
-
-        <span class="text-xs text-slate-500">Temperatura</span>
-
-        <div id="temp-${id}" class="text-xl font-bold">
-          -- °C
         </div>
 
       </div>
 
-      <div id="box-hum-${id}" class="bg-slate-50 rounded-xl p-3 text-center border">
+      <div class="grid grid-cols-2 gap-3 mt-4">
 
-        <span class="text-xs text-slate-500">Umidade</span>
+        <div id="box-temp-${id}" class="bg-slate-50 rounded-xl p-3 text-center border border-slate-100">
 
-        <div id="hum-${id}" class="text-xl font-bold">
-          -- %
+          <span class="text-xs text-slate-500">Temperatura</span>
+
+          <div id="temp-${id}" class="text-xl font-bold text-slate-900 mt-0.5">
+            -- °C
+          </div>
+
+        </div>
+
+        <div id="box-hum-${id}" class="bg-slate-50 rounded-xl p-3 text-center border border-slate-100">
+
+          <span class="text-xs text-slate-500">Umidade</span>
+
+          <div id="hum-${id}" class="text-xl font-bold text-slate-900 mt-0.5">
+            -- %
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="mt-3 px-3 py-2 bg-slate-50/80 rounded-xl text-xs text-slate-500 space-y-1">
+
+        <div>
+          Temp. ideal: <strong class="text-slate-700">${escapeHtml(tempMin)}°C</strong> a <strong class="text-slate-700">${escapeHtml(tempMax)}°C</strong>
+        </div>
+
+        <div class="flex justify-between gap-2">
+          <span>
+            Umid. ideal: <strong class="text-slate-700">${escapeHtml(humMin)}%</strong> a <strong class="text-slate-700">${escapeHtml(humMax)}%</strong>
+          </span>
+          <span>
+            Ciclo: <strong class="text-slate-700">${frequencia}s</strong>
+          </span>
         </div>
 
       </div>
 
     </div>
 
-    <div class="mt-3 px-3 py-2 bg-slate-50 rounded-lg text-xs text-slate-500">
+    <div>
 
-      Faixa ideal de temperatura:
+      <div class="flex justify-between items-center mt-3 pt-3 border-t border-slate-100">
 
-      <strong>${escapeHtml(tempMin)}°C</strong>
-      a
-      <strong>${escapeHtml(tempMax)}°C</strong>
+        <span id="online-${id}" class="text-xs text-rose-600 font-bold">
+          ● Offline
+        </span>
 
-    </div>
+        <span id="seen-${id}" class="text-xs text-slate-400">
+          --
+        </span>
 
-    <div class="mt-2 px-3 py-2 bg-slate-50 rounded-lg flex justify-between text-xs text-slate-500">
+      </div>
 
-      <span>
-        Faixa ideal de umidade:
+      <div class="grid grid-cols-2 gap-2 mt-3">
 
-        <strong>${escapeHtml(humMin)}%</strong>
-        a
-        <strong>${escapeHtml(humMax)}%</strong>
-      </span>
+        <button type="button" onclick="abrirModalIR('${escapeHtml(id)}')"
+          class="text-center bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-semibold rounded-xl py-2.5 text-xs sm:text-sm transition">
+          ❄️ A/C &amp; IR
+        </button>
 
-      <span>
-        Intervalo: <strong>${frequencia}s</strong>
-      </span>
+        <a href="historico.html?id=${encodeURIComponent(id)}"
+          class="block text-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl py-2.5 text-xs sm:text-sm transition">
+          Histórico
+        </a>
 
-    </div>
-
-    <div class="flex justify-between items-center mt-3 pt-3 border-t">
-
-      <span id="online-${id}" class="text-sm text-rose-600 font-bold">
-        ● Offline
-      </span>
-
-      <span id="seen-${id}" class="text-xs text-slate-500">
-        --
-      </span>
-
-    </div>
-
-    <div class="grid grid-cols-2 gap-2 mt-3">
-
-      <button type="button" onclick="abrirModalIR('${escapeHtml(id)}')"
-        class="text-center bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold rounded-xl py-2.5 text-sm">
-        ❄️ A/C &amp; IR
-      </button>
-
-      <a href="historico.html?id=${encodeURIComponent(id)}"
-        class="block text-center bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold rounded-xl py-2.5 text-sm">
-        Ver Histórico
-      </a>
+      </div>
 
     </div>
 
@@ -1478,7 +1478,7 @@ function verificarEstadoOnline(id) {
     elemento.textContent = "● Offline";
 
     elemento.className =
-      "text-sm text-rose-600 font-bold";
+      "text-xs text-rose-600 font-bold";
 
     return;
 
@@ -1496,14 +1496,14 @@ function verificarEstadoOnline(id) {
     elemento.textContent = "● Online";
 
     elemento.className =
-      "text-sm text-emerald-600 font-bold";
+      "text-xs text-emerald-600 font-bold";
 
   } else {
 
     elemento.textContent = "● Offline";
 
     elemento.className =
-      "text-sm text-rose-600 font-bold";
+      "text-xs text-rose-600 font-bold";
 
   }
 
@@ -2000,10 +2000,10 @@ function excluir(id) {
 
 <!-- RODAPÉ NEWENERGY -->
 
-<footer class="bg-white border-t border-slate-200 mt-10">
+<footer class="bg-white border-t border-slate-200/80 mt-10">
   <div class="max-w-7xl mx-auto px-6 py-6 text-center">
 
-    <p class="text-sm font-bold text-slate-700">
+    <p class="text-sm font-bold text-slate-800">
       NEWENERGY SOLUÇÕES
     </p>
 
@@ -2011,7 +2011,7 @@ function excluir(id) {
       Automação e Monitoramento Inteligente
     </p>
 
-    <p class="text-sm font-semibold text-slate-600 mt-4">
+    <p class="text-xs font-semibold text-slate-600 mt-3">
       Desenvolvido por Alessandro Souza Pereira
     </p>
 
@@ -2020,14 +2020,14 @@ function excluir(id) {
       <a href="https://www.instagram.com/newenergy.solucoes/"
          target="_blank"
          rel="noopener noreferrer"
-         class="text-blue-600 hover:text-blue-800 text-sm font-semibold transition">
+         class="text-blue-600 hover:text-blue-800 text-xs sm:text-sm font-semibold transition">
         📷 @newenergy.solucoes
       </a>
 
       <a href="https://wa.me/5582987064292"
          target="_blank"
          rel="noopener noreferrer"
-         class="text-emerald-600 hover:text-emerald-700 text-sm font-semibold transition">
+         class="text-emerald-600 hover:text-emerald-700 text-xs sm:text-sm font-semibold transition">
         💬 (82) 98706-4292
       </a>
 
